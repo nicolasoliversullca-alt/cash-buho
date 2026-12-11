@@ -1,0 +1,191 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+.glass{background:rgba(255,255,255,.5);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border:1px solid rgba(255,255,255,.75);box-shadow:0 10px 28px rgba(20,33,27,.14),inset 0 1px 0 rgba(255,255,255,.9)}
+.b3d{transition:transform .12s,box-shadow .12s,filter .12s;cursor:pointer;font-family:inherit}
+.b3d:hover{filter:brightness(1.07);transform:translateY(-1px)}
+.b3d:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.2),0 3px 8px rgba(0,0,0,.12)!important}
+.bs{background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,.55));border:1px solid rgba(255,255,255,.95);box-shadow:0 4px 0 rgba(20,33,27,.14),0 8px 18px rgba(20,33,27,.12);color:#14211B}
+.sel{background:linear-gradient(180deg,#26372F,#14211B);border:1px solid #14211B;color:#fff;box-shadow:inset 0 2px 5px rgba(0,0,0,.45),0 1px 0 rgba(255,255,255,.6)}
+.inp{background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.9);box-shadow:inset 0 2px 4px rgba(20,33,27,.1);font-family:inherit;color:#14211B;height:46px;border-radius:14px;padding:0 12px;font-size:14px;box-sizing:border-box;width:100%}
+.ico{display:flex;align-items:center;justify-content:center;border-radius:10px;box-shadow:0 3px 0 rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.6)}
+.lbl{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}
+.b3d:disabled{cursor:not-allowed;filter:grayscale(1);opacity:.5;transform:none}
+.err{font-size:12px;color:#A3342A;font-weight:600}
+.tipo{height:60px;border-radius:16px;padding:0 12px;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;text-align:left}
+.logo3d{position:relative;display:inline-block;filter:drop-shadow(0 8px 12px rgba(0,0,0,.3))}
+.logo3d::after{content:"";position:absolute;inset:0;pointer-events:none;-webkit-mask:url(__LOGO__) center/100% 100% no-repeat;mask:url(__LOGO__) center/100% 100% no-repeat;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.9) 50%,transparent 58%);background-size:300% 100%;mix-blend-mode:screen;animation:brillo 4s ease-in-out infinite}
+@keyframes brillo{0%{background-position:100% 0}55%,100%{background-position:0 0}}
+@media (prefers-reduced-motion:reduce){.logo3d::after{animation:none;opacity:0}}
+.marca-agua{position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(rgba(255,255,255,.08),rgba(255,255,255,.08)),url(__FONDO__) center top/100% auto repeat-y}
+.app{text-shadow:0 0 2px rgba(255,255,255,.95),0 0 6px rgba(255,255,255,.85),0 0 12px rgba(255,255,255,.55)}
+.app .glass,.app .glass *,.app .bs,.app .bs *,.app .sel,.app .sel *,.app [style*="color: #fff"],.app [style*="color: #fff"] *,.app input,.app select,.app textarea,.app button,.app button *{text-shadow:none}
+.app [style*="color: #33413A"]{color:#16231C!important;font-weight:600}
+.app .glass [style*="color: #33413A"],.app [style*="color: #fff"] [style*="color: #33413A"]{color:#33413A!important;font-weight:inherit}
+.app[data-tema="noche"]{filter:invert(1) hue-rotate(180deg)}
+.app[data-tema="noche"] img,.app[data-tema="noche"] [style*="url("]:not(.marca-agua){filter:invert(1) hue-rotate(180deg)}
+.app[data-tema="noche"] .logo3d img{filter:none}
+.app[data-tema="noche"] .logo3d{filter:drop-shadow(0 8px 12px rgba(0,0,0,.3)) invert(1) hue-rotate(180deg)}
+.app[data-tema="noche"] .logo3d::after{opacity:0;animation:none}
+.app[data-tema="noche"] .marca-agua{filter:saturate(1.1) brightness(.42) invert(1) hue-rotate(180deg)!important}
+</style>
+<style>body{margin:0}</style></head><body>
+<div class="app" data-tema="dia" style="position: relative; isolation: isolate; width: 390px; height: 1332px; box-sizing: border-box; font-family: Inter, system-ui, sans-serif; color: #14211B; padding: 20px 18px; display: flex; flex-direction: column; gap: 14px; background: radial-gradient(circle at 90% 5%, rgba(217,130,43,0.4), transparent 40%), radial-gradient(circle at 5% 35%, rgba(31,78,140,0.4), transparent 42%), radial-gradient(circle at 85% 80%, rgba(15,123,95,0.45), transparent 45%), #EDF2F0">
+<div class="marca-agua" aria-hidden="true" style=""></div>
+<header aria-label="Cash-Búho" style="position: relative; display: flex; justify-content: flex-start; flex-shrink: 0; padding: 4px 0 10px; background: radial-gradient(ellipse 60% 70% at 18% 50%, rgba(255,255,255,0.85), rgba(255,255,255,0) 70%)">
+<div class="logo3d"><img src="__LOGO__" alt="Logo de Cash-Búho" style="height: 90px; width: auto; display: block"></div>
+<button class="b3d bs" onClick="" aria-label="Abrir menú" aria-expanded="" style="position: absolute; right: 0; top: 27px; width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center; z-index: 2"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#14211B" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
+</header>
+<div style="display: flex; align-items: center; gap: 12px">
+<a href="Main.dc.html" class="b3d bs" aria-label="Volver" style="width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#14211B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"></path></svg>
+</a>
+<div style="font-size: 20px; font-weight: 700">Agenda</div>
+</div>
+
+<div class="glass" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; border-radius: 16px; padding: 4px">
+<button class="b3d sel" onClick="" style="height: 44px; border-radius: 12px; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 6px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Calendario</button>
+<button class="b3d bs" onClick="" style="height: 44px; border-radius: 12px; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 6px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>Nuevo gasto</button>
+</div>
+
+
+
+<div class="glass" style="border-radius: 16px; padding: 6px; display: flex; align-items: center; justify-content: space-between">
+<button class="b3d bs" onClick="" disabled="" aria-label="Mes anterior" style="width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#14211B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"></path></svg></button>
+<div style="font-size: 16px; font-weight: 700">Diciembre 2026</div>
+<button class="b3d bs" onClick="" disabled="" aria-label="Mes siguiente" style="width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#14211B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"></path></svg></button>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<div class="glass" style="border-radius: 14px; padding: 8px 10px"><div style="font-size: 11px; color: #33413A">Ingresos</div><div style="font-size: 14px; font-weight: 700; color: #0F6B53">Bs 6.000</div></div>
+<div class="glass" style="border-radius: 14px; padding: 8px 10px"><div style="font-size: 11px; color: #33413A">Gastos</div><div style="font-size: 14px; font-weight: 700; color: #A3342A">Bs 3.190</div></div>
+<div class="glass" style="border-radius: 14px; padding: 8px 10px"><div style="font-size: 11px; color: #33413A">Queda</div><div style="font-size: 14px; font-weight: 700">Bs 2.810</div></div>
+</div>
+<div class="glass" style="border-radius: 20px; padding: 12px; display: flex; flex-direction: column; gap: 6px">
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; font-size: 11px; font-weight: 700; color: #33413A; text-align: center"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+<div role="grid" aria-label="Diciembre 2026" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px">
+
+<span aria-hidden="true"></span>
+
+
+
+<button onClick="" aria-label="1 de diciembre, hoy: 1 ingreso" aria-pressed="true" style="height: 46px; border-radius: 12px; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0; background: linear-gradient(180deg,#26372F,#14211B); color: #fff; border: 1px solid #14211B; box-shadow: inset 0 2px 5px rgba(0,0,0,0.45);"><span>1</span><span style="display: flex; gap: 3px; height: 6px"><span style="width: 6px; height: 6px; border-radius: 3px; background: #2FA37F"></span></span></button>
+
+
+<button onClick="" aria-label="2 de diciembre: nada programado" aria-pressed="" style="height: 46px; border-radius: 12px; font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0; background: rgba(255,255,255,0.6); color: #14211B; box-shadow: 0 2px 0 rgba(20,33,27,0.1); border: 1px solid rgba(255,255,255,0.9);"><span>2</span><span style="display: flex; gap: 3px; height: 6px"></span></button>
+
+
+<button onClick="" aria-label="3 de diciembre: nada programado" aria-pressed="" style="height: 46px; border-radius: 12px; font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0; background: rgba(255,255,255,0.6); color: #14211B; box-shadow: 0 2px 0 rgba(20,33,27,0.1); border: 1px solid rgba(255,255,255,0.9);"><span>3</span><span style="display: flex; gap: 3px; height: 6px"></span></button>
+
+
+<button onClick="" aria-label="4 de diciembre: 1 gasto" aria-pressed="" style="height: 46px; border-radius: 12px; font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0; background: rgba(255,255,255,0.6); color: #14211B; box-shadow: 0 2px 0 rgba(20,33,27,0.1); border: 1px solid rgba(255,255,255,0.9);"><span>4</span><span style="display: flex; gap: 3px; height: 6px"><span style="width: 6px; height: 6px; border-radius: 3px; background: #E07A2E"></span></span></button>
+
+
+<button onClick="" aria-label="5 de diciembre: 2 gastos" aria-pressed="" style="height: 46px; border-radius: 12px; font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0; background: rgba(255,255,255,0.6); color: #14211B; box-shadow: 0 2px 0 rgba(20,33,27,0.1); border: 1px solid rgba(255,255,255,0.9);"><span>5</span><span style="display: flex; gap: 3px; height: 6px"><span style="width: 6px; height: 6px; border-radius: 3px; background: #E07A2E"></span></span></button>
+
+
+<button onClick="" aria-label="6 de diciembre: nada programado" aria-pressed="" style="height: 46px; border-radius: 12px; font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0; background: rgba(255,255,255,0.6); color: #14211B; box-shadow: 0 2px 0 rgba(20,33,27,0.1); border: 1px solid rgba(255,255,255,0.9);"><span>6</span><span style="display: flex; gap: 3px; height: 6px"></span></button>
+
+
+<button onClick="" aria-label="7 de diciembre: nada programado" aria-pressed="" style="height: 46px; border-radius: 12px; font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0; background: rgba(255,255,255,0.6); color: #14211B; box-shadow: 0 2px 0 rgba(20,33,27,0.1); border: 1px solid rgba(255,255,255,0.9);"><span>7</span><span style="display: flex; gap: 3px; height: 6px"></span></button>
+
+
+<button onClick="" aria-label="8 de diciembre: nada programado" aria-pressed="" style="height: 46px; border-radius: 12px; font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0; background: rgba(255,255,255,0.6); color: #14211B; box-shadow: 0 2px 0 rgba(20,33,27,0.1); border: 1px solid rgba(255,255,255,0.9);"><span>8</span><span style="display: flex; gap: 3px; height: 6px"></span></button>
+
+
+<button onClick="" aria-label="9 de diciembre: nada programado" aria-pressed="" style="height: 46px; border-radius: 12px; font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0; background: rgba(255,255,255,0.6); color: #14211B; box-shadow: 0 2px 0 rgba(20,33,27,0.1); border: 1px solid rgba(255,255,255,0.9);"><span>9</span><span style="display: flex; gap: 3px; height: 6px"></span></button>
+
+
+<button onClick="" aria-label="10 de diciembre: 1 gasto" aria-pressed="" style="height: 46px; border-radius: 12px; font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0; background: rgba(255,255,255,0.6); color: #14211B; box-shadow: 0 2px 0 rgba(20,33,27,0.1); border: 1px solid rgba(255,255,255,0.9);"><span>10</span><span style="display: flex; gap: 3px; height: 6px"><span style="width: 6px; height: 6px; border-radius: 3px; background: #E07A2E"></span></span></button>
+
+
+<button onClick="" aria-label="11 de diciembre: nada programado" aria-pressed="" style="height: 46px; border-radius: 12px; font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0; background: rgba(255,255,255,0.6); color: #14211B; box-shadow: 0 2px 0 rgba(20,33,27,0.1); border: 1px solid rgba(255,255,255,0.9);"><span>11</span><span style="display: flex; gap: 3px; height: 6px"></span></button>
+
+
+<button onClick="" aria-label="12 de diciembre: 1 gasto" aria-pressed="" style="height: 46px; border-radius: 12px; font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0; background: rgba(255,255,255,0.6); color: #14211B; box-shadow: 0 2px 0 rgba(20,33,27,0.1); border: 1px solid rgba(255,255,255,0.9);"><span>12</span><span style="display: flex; gap: 3px; height: 6px"><span style="width: 6px; height: 6px; border-radius: 3px; background: #E07A2E"></span></span></button>
+
+
+<button onClick="" aria-label="13 de diciembre: nada programado" aria-pressed="" style="height: 46px; border-radius: 12px; font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0; background: rgba(255,255,255,0.6); color: #14211B; box-shadow: 0 2px 0 rgba(20,33,27,0.1); border: 1px solid rgba(255,255,255,0.9);"><span>13</span><span style="display: flex; gap: 3px; height: 6px"></span></button>
+
+
+<button onClick="" aria-label="14 de diciembre: nada programado" aria-pressed="" style="height: 46px; border-radius: 12px; font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0; background: rgba(255,255,255,0.6); color: #14211B; box-shadow: 0 2px 0 rgba(20,33,27,0.1); border: 1px solid rgba(255,255,255,0.9);"><span>14</span><span style="display: flex; gap: 3px; height: 6px"></span></button>
+
+
+<button onClick="" aria-label="15 de diciembre: 1 gasto" aria-pressed="" style="height: 46px; border-radius: 12px; font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0; background: rgba(255,255,255,0.6); color: #14211B; box-shadow: 0 2px 0 rgba(20,33,27,0.1); border: 1px solid rgba(255,255,255,0.9);"><span>15</span><span style="display: flex; gap: 3px; height: 6px"><span style="width: 6px; height: 6px; border-radius: 3px; background: #E07A2E"></span></span></button>
+
+
+<button onClick="" aria-label="16 de diciembre: nada programado" aria-pressed="" style="height: 46px; border-radius: 12px; font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0; background: rgba(255,255,255,0.6); color: #14211B; box-shadow: 0 2px 0 rgba(20,33,27,0.1); border: 1px solid rgba(255,255,255,0.9);"><span>16</span><span style="display: flex; gap: 3px; height: 6px"></span></button>
+
+
+<button onClick="" aria-label="17 de diciembre: nada programado" aria-pressed="" style="height: 46px; border-radius: 12px; font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0; background: rgba(255,255,255,0.6); color: #14211B; box-shadow: 0 2px 0 rgba(20,33,27,0.1); border: 1px solid rgba(255,255,255,0.9);"><span>17</span><span style="display: flex; gap: 3px; height: 6px"></span></button>
+
+
+<button onClick="" aria-label="18 de diciembre: nada programado" aria-pressed="" style="height: 46px; border-radius: 12px; font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0; background: rgba(255,255,255,0.6); color: #14211B; box-shadow: 0 2px 0 rgba(20,33,27,0.1); border: 1px solid rgba(255,255,255,0.9);"><span>18</span><span style="display: flex; gap: 3px; height: 6px"></span></button>
+
+
+<button onClick="" aria-label="19 de diciembre: 1 gasto" aria-pressed="" style="height: 46px; border-radius: 12px; font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0; background: rgba(255,255,255,0.6); color: #14211B; box-shadow: 0 2px 0 rgba(20,33,27,0.1); border: 1px solid rgba(255,255,255,0.9);"><span>19</span><span style="display: flex; gap: 3px; height: 6px"><span style="width: 6px; height: 6px; border-radius: 3px; background: #E07A2E"></span></span></button>
+
+
+<button onClick="" aria-label="20 de diciembre: nada programado" aria-pressed="" style="height: 46px; border-radius: 12px; font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0; background: rgba(255,255,255,0.6); color: #14211B; box-shadow: 0 2px 0 rgba(20,33,27,0.1); border: 1px solid rgba(255,255,255,0.9);"><span>20</span><span style="display: flex; gap: 3px; height: 6px"></span></button>
+
+
+<button onClick="" aria-label="21 de diciembre: nada programado" aria-pressed="" style="height: 46px; border-radius: 12px; font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0; background: rgba(255,255,255,0.6); color: #14211B; box-shadow: 0 2px 0 rgba(20,33,27,0.1); border: 1px solid rgba(255,255,255,0.9);"><span>21</span><span style="display: flex; gap: 3px; height: 6px"></span></button>
+
+
+<button onClick="" aria-label="22 de diciembre: nada programado" aria-pressed="" style="height: 46px; border-radius: 12px; font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0; background: rgba(255,255,255,0.6); color: #14211B; box-shadow: 0 2px 0 rgba(20,33,27,0.1); border: 1px solid rgba(255,255,255,0.9);"><span>22</span><span style="display: flex; gap: 3px; height: 6px"></span></button>
+
+
+<button onClick="" aria-label="23 de diciembre: nada programado" aria-pressed="" style="height: 46px; border-radius: 12px; font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0; background: rgba(255,255,255,0.6); color: #14211B; box-shadow: 0 2px 0 rgba(20,33,27,0.1); border: 1px solid rgba(255,255,255,0.9);"><span>23</span><span style="display: flex; gap: 3px; height: 6px"></span></button>
+
+
+<button onClick="" aria-label="24 de diciembre: 1 gasto" aria-pressed="" style="height: 46px; border-radius: 12px; font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0; background: rgba(255,255,255,0.6); color: #14211B; box-shadow: 0 2px 0 rgba(20,33,27,0.1); border: 1px solid rgba(255,255,255,0.9);"><span>24</span><span style="display: flex; gap: 3px; height: 6px"><span style="width: 6px; height: 6px; border-radius: 3px; background: #E07A2E"></span></span></button>
+
+
+<button onClick="" aria-label="25 de diciembre: nada programado" aria-pressed="" style="height: 46px; border-radius: 12px; font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0; background: rgba(255,255,255,0.6); color: #14211B; box-shadow: 0 2px 0 rgba(20,33,27,0.1); border: 1px solid rgba(255,255,255,0.9);"><span>25</span><span style="display: flex; gap: 3px; height: 6px"></span></button>
+
+
+<button onClick="" aria-label="26 de diciembre: 1 gasto" aria-pressed="" style="height: 46px; border-radius: 12px; font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0; background: rgba(255,255,255,0.6); color: #14211B; box-shadow: 0 2px 0 rgba(20,33,27,0.1); border: 1px solid rgba(255,255,255,0.9);"><span>26</span><span style="display: flex; gap: 3px; height: 6px"><span style="width: 6px; height: 6px; border-radius: 3px; background: #E07A2E"></span></span></button>
+
+
+<button onClick="" aria-label="27 de diciembre: nada programado" aria-pressed="" style="height: 46px; border-radius: 12px; font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0; background: rgba(255,255,255,0.6); color: #14211B; box-shadow: 0 2px 0 rgba(20,33,27,0.1); border: 1px solid rgba(255,255,255,0.9);"><span>27</span><span style="display: flex; gap: 3px; height: 6px"></span></button>
+
+
+<button onClick="" aria-label="28 de diciembre: nada programado" aria-pressed="" style="height: 46px; border-radius: 12px; font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0; background: rgba(255,255,255,0.6); color: #14211B; box-shadow: 0 2px 0 rgba(20,33,27,0.1); border: 1px solid rgba(255,255,255,0.9);"><span>28</span><span style="display: flex; gap: 3px; height: 6px"></span></button>
+
+
+<button onClick="" aria-label="29 de diciembre: nada programado" aria-pressed="" style="height: 46px; border-radius: 12px; font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0; background: rgba(255,255,255,0.6); color: #14211B; box-shadow: 0 2px 0 rgba(20,33,27,0.1); border: 1px solid rgba(255,255,255,0.9);"><span>29</span><span style="display: flex; gap: 3px; height: 6px"></span></button>
+
+
+<button onClick="" aria-label="30 de diciembre: nada programado" aria-pressed="" style="height: 46px; border-radius: 12px; font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0; background: rgba(255,255,255,0.6); color: #14211B; box-shadow: 0 2px 0 rgba(20,33,27,0.1); border: 1px solid rgba(255,255,255,0.9);"><span>30</span><span style="display: flex; gap: 3px; height: 6px"></span></button>
+
+
+<button onClick="" aria-label="31 de diciembre: nada programado" aria-pressed="" style="height: 46px; border-radius: 12px; font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0; background: rgba(255,255,255,0.6); color: #14211B; box-shadow: 0 2px 0 rgba(20,33,27,0.1); border: 1px solid rgba(255,255,255,0.9);"><span>31</span><span style="display: flex; gap: 3px; height: 6px"></span></button>
+
+</div>
+<div style="display: flex; gap: 14px; justify-content: center; font-size: 11px; color: #33413A; padding-top: 4px"><span><span style="display: inline-block; width: 8px; height: 8px; border-radius: 4px; background: #2FA37F; margin-right: 4px"></span>Ingreso ordinario</span><span><span style="display: inline-block; width: 8px; height: 8px; border-radius: 4px; background: #E07A2E; margin-right: 4px"></span>Gasto programado</span><span><span style="display: inline-block; width: 10px; height: 10px; border-radius: 3px; border: 2px solid #0F7B5F; margin-right: 4px; vertical-align: -2px"></span>Hoy</span></div>
+</div>
+<div class="glass" style="border-radius: 18px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px">
+<div style="font-size: 14px; font-weight: 700; padding-bottom: 4px">Martes 1 de diciembre · hoy</div>
+
+
+<div style="display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid rgba(20,33,27,0.08)">
+<span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 5px; flex-shrink: 0; background: #2FA37F"></span>
+<div style="flex-grow: 1; min-width: 0"><div style="font-size: 13px; font-weight: 600">Sueldo</div><div style="font-size: 12px; color: #33413A">Ingreso ordinario · Cada mes, día 1 · Banco principal</div></div>
+<div style="font-size: 14px; font-weight: 700; color: #0F6B53">+ Bs 6.000</div>
+</div>
+
+</div>
+
+
+
+<nav class="glass" aria-label="Menú principal" style="margin-top: 6px; height: 64px; flex-shrink: 0; border-radius: 22px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); font-size: 11px">
+<a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #33413A"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#33413A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9.5V21h14V9.5"></path><path d="M10 21v-6h4v6"></path></svg>Inicio</a>
+<a href="Agendar.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-weight: 700; color: #0F6B53"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0F6B53" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Agenda</a>
+<a href="Cuentas.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #33413A"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#33413A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13v4"></path><rect x="3" y="7" width="18" height="13" rx="2"></rect><circle cx="16.5" cy="13.5" r="1.5"></circle></svg>Cuentas</a>
+<a href="Resumen.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #33413A"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#33413A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12A9 9 0 1 1 12 3v9z"></path><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"></path></svg>Resumen</a>
+<a href="Componentes.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #33413A"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#33413A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"></path></svg>Ajustes</a>
+</nav>
+
+</div>
+</body></html>

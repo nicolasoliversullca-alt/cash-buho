@@ -1,0 +1,80 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+.glass{background:rgba(255,255,255,.5);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border:1px solid rgba(255,255,255,.75);box-shadow:0 10px 28px rgba(20,33,27,.14),inset 0 1px 0 rgba(255,255,255,.9)}
+.b3d{transition:transform .12s,box-shadow .12s,filter .12s;cursor:pointer;font-family:inherit}
+.b3d:hover{filter:brightness(1.07);transform:translateY(-1px)}
+.b3d:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.2),0 3px 8px rgba(0,0,0,.12)!important}
+.bp{height:54px;border-radius:16px;border:1px solid rgba(255,255,255,.35);color:#fff;font-size:15px;font-weight:700;background:linear-gradient(180deg,rgba(255,255,255,.25),rgba(0,0,0,.12)) #0F7B5F;box-shadow:0 4px 0 rgba(0,0,0,.25),0 10px 20px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;gap:8px}
+.lnk{background:none;border:none;font-family:inherit;font-size:14px;font-weight:700;color:#0F6B53;cursor:pointer;min-height:44px;padding:0 4px}
+.inp{background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.9);box-shadow:inset 0 2px 4px rgba(20,33,27,.1);font-family:inherit;color:#14211B;height:46px;border-radius:14px;padding:0 12px;font-size:15px;box-sizing:border-box;width:100%}
+.lbl{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}
+.err{font-size:12px;color:#A3342A;font-weight:600}
+.ok{font-size:13px;color:#0F5A45;font-weight:600;background:rgba(63,179,142,.18);border:1px solid rgba(15,123,95,.35);border-radius:12px;padding:10px 12px}
+.hint{font-size:12px;color:#33413A}
+.logo3d{position:relative;display:inline-block;filter:drop-shadow(0 8px 12px rgba(0,0,0,.3))}
+.logo3d::after{content:"";position:absolute;inset:0;pointer-events:none;-webkit-mask:url(__LOGO__) center/100% 100% no-repeat;mask:url(__LOGO__) center/100% 100% no-repeat;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.9) 50%,transparent 58%);background-size:300% 100%;mix-blend-mode:screen;animation:brillo 4s ease-in-out infinite}
+@keyframes brillo{0%{background-position:100% 0}55%,100%{background-position:0 0}}
+@media (prefers-reduced-motion:reduce){.logo3d::after{animation:none;opacity:0}}
+.marca-agua{position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(rgba(255,255,255,.08),rgba(255,255,255,.08)),url(__FONDO__) center top/100% auto repeat-y}
+.app{text-shadow:0 0 2px rgba(255,255,255,.95),0 0 6px rgba(255,255,255,.85),0 0 12px rgba(255,255,255,.55)}
+.app .glass,.app .glass *,.app .bs,.app .bs *,.app .sel,.app .sel *,.app [style*="color: #fff"],.app [style*="color: #fff"] *,.app input,.app select,.app textarea,.app button,.app button *{text-shadow:none}
+.app [style*="color: #33413A"]{color:#16231C!important;font-weight:600}
+.app .glass [style*="color: #33413A"],.app [style*="color: #fff"] [style*="color: #33413A"]{color:#33413A!important;font-weight:inherit}
+.app[data-tema="noche"]{filter:invert(1) hue-rotate(180deg)}
+.app[data-tema="noche"] img,.app[data-tema="noche"] [style*="url("]:not(.marca-agua){filter:invert(1) hue-rotate(180deg)}
+.app[data-tema="noche"] .logo3d img{filter:none}
+.app[data-tema="noche"] .logo3d{filter:drop-shadow(0 8px 12px rgba(0,0,0,.3)) invert(1) hue-rotate(180deg)}
+.app[data-tema="noche"] .logo3d::after{opacity:0;animation:none}
+.app[data-tema="noche"] .marca-agua{filter:saturate(1.1) brightness(.42) invert(1) hue-rotate(180deg)!important}
+</style>
+<style>body{margin:0}</style></head><body>
+<div class="app" data-tema="dia" style="position: relative; isolation: isolate; width: 390px; height: 1152px; box-sizing: border-box; font-family: Inter, system-ui, sans-serif; color: #14211B; padding: 28px 20px; display: flex; flex-direction: column; gap: 16px; background: radial-gradient(circle at 15% 8%, rgba(15,123,95,0.55), transparent 42%), radial-gradient(circle at 95% 38%, rgba(31,78,140,0.42), transparent 45%), radial-gradient(circle at 15% 92%, rgba(217,130,43,0.38), transparent 45%), #EDF2F0">
+<div class="marca-agua" aria-hidden="true" style=""></div>
+<header aria-label="Cash-Búho" style="position: relative; display: flex; justify-content: flex-start; flex-shrink: 0; padding: 4px 0 10px; background: radial-gradient(ellipse 60% 70% at 18% 50%, rgba(255,255,255,0.85), rgba(255,255,255,0) 70%)">
+<div class="logo3d"><img src="__LOGO__" alt="Logo de Cash-Búho" style="height: 90px; width: auto; display: block"></div>
+</header>
+
+<div class="hint" style="text-align: center; margin-top: -6px">Tu dinero, solo para ti</div>
+
+
+<div class="glass" style="border-radius: 22px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+<div><div style="font-size: 20px; font-weight: 700">Crea tu cuenta</div><div class="hint">Esta app tiene un solo usuario: tú. Solo se puede crear una cuenta.</div></div>
+<label class="lbl">Nombre completo<input class="inp" value="" onChange=""></label>
+
+<label class="lbl">Correo electrónico<input class="inp" type="email" value="" onChange=""></label>
+
+<div style="display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 10px">
+<label class="lbl">Celular (WhatsApp)<input class="inp" type="tel" placeholder="7xxxxxxx" value="" onChange=""></label>
+<label class="lbl">Día de cobro<input class="inp" placeholder="1 a 31" value="" onChange=""></label>
+</div>
+
+
+<label class="lbl">Ciudad (opcional)<input class="inp" value="" onChange=""></label>
+<label class="lbl">Contraseña<input class="inp" type="password" value="" onChange=""></label>
+<div class="hint">Mínimo 8 caracteres, con letras y números.</div>
+
+<label class="lbl">Repite la contraseña<input class="inp" type="password" value="" onChange=""></label>
+
+<button class="b3d bp" onClick="">Crear mi cuenta</button>
+<div style="display: flex; justify-content: center; align-items: center; gap: 4px; font-size: 14px">¿Ya tienes cuenta?<button class="lnk" onClick="">Ingresar</button></div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="hint" style="display: flex; align-items: center; gap: 8px; justify-content: center"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#33413A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"></path></svg>Tus datos solo los ves tú. La contraseña se guarda cifrada.</div>
+</div>
+</body></html>

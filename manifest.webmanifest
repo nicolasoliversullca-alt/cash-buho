@@ -1,0 +1,17 @@
+{
+  "name": "Cash-Búho",
+  "short_name": "Cash-Búho",
+  "description": "Tus finanzas personales: ingresos, gastos, ahorro y diezmo. Tus datos se guardan solo en tu celular.",
+  "lang": "es",
+  "start_url": "./#/inicio",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#EDF2F0",
+  "theme_color": "#0F6B53",
+  "icons": [
+    { "src": "img/iconos/icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "img/iconos/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "img/iconos/icono-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

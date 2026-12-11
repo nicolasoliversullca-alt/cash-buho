@@ -1,0 +1,88 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+.glass{background:rgba(255,255,255,.5);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border:1px solid rgba(255,255,255,.75);box-shadow:0 10px 28px rgba(20,33,27,.14),inset 0 1px 0 rgba(255,255,255,.9)}
+.b3d{transition:transform .12s,box-shadow .12s,filter .12s;cursor:pointer;font-family:inherit}
+.b3d:hover{filter:brightness(1.07);transform:translateY(-1px)}
+.b3d:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.2),0 3px 8px rgba(0,0,0,.12)!important}
+.bs{background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,.55));border:1px solid rgba(255,255,255,.95);box-shadow:0 4px 0 rgba(20,33,27,.14),0 8px 18px rgba(20,33,27,.12);color:#14211B}
+.ico{display:flex;align-items:center;justify-content:center;border-radius:12px;flex-shrink:0;box-shadow:0 3px 0 rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.6)}
+.row{display:flex;align-items:center;gap:12px;padding:12px}
+.pdf{height:44px;padding:0 12px;border-radius:12px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;flex-shrink:0}
+.logo3d{position:relative;display:inline-block;filter:drop-shadow(0 8px 12px rgba(0,0,0,.3))}
+.logo3d::after{content:"";position:absolute;inset:0;pointer-events:none;-webkit-mask:url(__LOGO__) center/100% 100% no-repeat;mask:url(__LOGO__) center/100% 100% no-repeat;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.9) 50%,transparent 58%);background-size:300% 100%;mix-blend-mode:screen;animation:brillo 4s ease-in-out infinite}
+@keyframes brillo{0%{background-position:100% 0}55%,100%{background-position:0 0}}
+@media (prefers-reduced-motion:reduce){.logo3d::after{animation:none;opacity:0}}
+.marca-agua{position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(rgba(255,255,255,.08),rgba(255,255,255,.08)),url(__FONDO__) center top/100% auto repeat-y}
+.app{text-shadow:0 0 2px rgba(255,255,255,.95),0 0 6px rgba(255,255,255,.85),0 0 12px rgba(255,255,255,.55)}
+.app .glass,.app .glass *,.app .bs,.app .bs *,.app .sel,.app .sel *,.app [style*="color: #fff"],.app [style*="color: #fff"] *,.app input,.app select,.app textarea,.app button,.app button *{text-shadow:none}
+.app [style*="color: #33413A"]{color:#16231C!important;font-weight:600}
+.app .glass [style*="color: #33413A"],.app [style*="color: #fff"] [style*="color: #33413A"]{color:#33413A!important;font-weight:inherit}
+.app[data-tema="noche"]{filter:invert(1) hue-rotate(180deg)}
+.app[data-tema="noche"] img,.app[data-tema="noche"] [style*="url("]:not(.marca-agua){filter:invert(1) hue-rotate(180deg)}
+.app[data-tema="noche"] .logo3d img{filter:none}
+.app[data-tema="noche"] .logo3d{filter:drop-shadow(0 8px 12px rgba(0,0,0,.3)) invert(1) hue-rotate(180deg)}
+.app[data-tema="noche"] .logo3d::after{opacity:0;animation:none}
+.app[data-tema="noche"] .marca-agua{filter:saturate(1.1) brightness(.42) invert(1) hue-rotate(180deg)!important}
+</style>
+<style>body{margin:0}</style></head><body>
+<div class="app" data-tema="dia" style="position: relative; isolation: isolate; width: 390px; height: 956px; box-sizing: border-box; font-family: Inter, system-ui, sans-serif; color: #14211B; padding: 20px 18px; display: flex; flex-direction: column; gap: 14px; background: radial-gradient(circle at 90% 6%, rgba(31,78,140,0.42), transparent 40%), radial-gradient(circle at 5% 50%, rgba(217,130,43,0.35), transparent 42%), radial-gradient(circle at 85% 90%, rgba(15,123,95,0.45), transparent 45%), #EDF2F0">
+<div class="marca-agua" aria-hidden="true" style=""></div>
+<header aria-label="Cash-Búho" style="position: relative; display: flex; justify-content: flex-start; flex-shrink: 0; padding: 4px 0 10px; background: radial-gradient(ellipse 60% 70% at 18% 50%, rgba(255,255,255,0.85), rgba(255,255,255,0) 70%)">
+<div class="logo3d"><img src="__LOGO__" alt="Logo de Cash-Búho" style="height: 90px; width: auto; display: block"></div>
+<button class="b3d bs" onClick="" aria-label="Abrir menú" aria-expanded="" style="position: absolute; right: 0; top: 27px; width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center; z-index: 2"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#14211B" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
+</header>
+<div style="display: flex; align-items: center; gap: 12px">
+<a href="Componentes.dc.html" class="b3d bs" aria-label="Volver a Ajustes" style="width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#14211B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"></path></svg>
+</a>
+<div>
+<div style="font-size: 20px; font-weight: 700">Manuales</div>
+<div style="font-size: 12px; color: #33413A">Léelos aquí o descárgalos en PDF</div>
+</div>
+</div>
+
+<div class="glass" style="border-radius: 20px; display: flex; flex-direction: column">
+<div class="row" style="border-bottom: 1px solid rgba(20,33,27,0.08)">
+<div class="ico" style="width: 40px; height: 40px; background: linear-gradient(180deg,#3FB38E,#0F7B5F)"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg></div>
+<div style="flex-grow: 1"><div style="font-size: 14px; font-weight: 700">Manual de funciones</div><div style="font-size: 12px; color: #33413A">Qué hace cada módulo</div></div>
+<button class="b3d bs pdf" aria-label="Descargar PDF del manual de funciones"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#14211B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"></path><path d="M7 10l5 5 5-5"></path><path d="M4 21h16"></path></svg>PDF</button>
+</div>
+<div class="row" style="border-bottom: 1px solid rgba(20,33,27,0.08)">
+<div class="ico" style="width: 40px; height: 40px; background: linear-gradient(180deg,#4F7FC4,#1F4E8C)"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"></path><path d="M4 6h1M4 12h1M4 18h1"></path></svg></div>
+<div style="flex-grow: 1"><div style="font-size: 14px; font-weight: 700">Manual de procedimientos</div><div style="font-size: 12px; color: #33413A">15 tareas paso a paso</div></div>
+<button class="b3d bs pdf" aria-label="Descargar PDF del manual de procedimientos"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#14211B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"></path><path d="M7 10l5 5 5-5"></path><path d="M4 21h16"></path></svg>PDF</button>
+</div>
+<div class="row" style="border-bottom: 1px solid rgba(20,33,27,0.08)">
+<div class="ico" style="width: 40px; height: 40px; background: linear-gradient(180deg,#8B6CD1,#5B3FA6)"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"></rect><path d="M11 18h2"></path></svg></div>
+<div style="flex-grow: 1"><div style="font-size: 14px; font-weight: 700">Manual de uso de la app</div><div style="font-size: 12px; color: #33413A">Pantallas, botones e iconos</div></div>
+<button class="b3d bs pdf" aria-label="Descargar PDF del manual de uso"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#14211B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"></path><path d="M7 10l5 5 5-5"></path><path d="M4 21h16"></path></svg>PDF</button>
+</div>
+<div class="row" style="border-bottom: 1px solid rgba(20,33,27,0.08)">
+<div class="ico" style="width: 40px; height: 40px; background: linear-gradient(180deg,#F0A85A,#D9822B)"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="5" rx="1"></rect><rect x="2" y="17" width="6" height="5" rx="1"></rect><rect x="16" y="17" width="6" height="5" rx="1"></rect><path d="M12 7v5M5 17v-5h14v5"></path></svg></div>
+<div style="flex-grow: 1"><div style="font-size: 14px; font-weight: 700">Organigrama de procedimientos</div><div style="font-size: 12px; color: #33413A">El recorrido del dinero</div></div>
+<button class="b3d bs pdf" aria-label="Descargar PDF del organigrama"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#14211B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"></path><path d="M7 10l5 5 5-5"></path><path d="M4 21h16"></path></svg>PDF</button>
+</div>
+<div class="row">
+<div class="ico" style="width: 40px; height: 40px; background: linear-gradient(180deg,#5E6E66,#33413A)"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"></path><path d="M12 17h.01"></path></svg></div>
+<div style="flex-grow: 1"><div style="font-size: 14px; font-weight: 700">Rutina y preguntas</div><div style="font-size: 12px; color: #33413A">Qué hacer cada día y cada mes</div></div>
+<button class="b3d bs pdf" aria-label="Descargar PDF de rutina y preguntas"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#14211B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"></path><path d="M7 10l5 5 5-5"></path><path d="M4 21h16"></path></svg>PDF</button>
+</div>
+</div>
+
+<div class="glass" style="border-radius: 16px; padding: 12px 14px; font-size: 13px; line-height: 1.45; color: #22302A">Toca un manual para leerlo dentro de la app. El botón <b>PDF</b> descarga solo ese manual, listo para imprimir.</div>
+
+<div style="flex-grow: 1"></div>
+<button class="b3d" style="height: 56px; flex-shrink: 0; border-radius: 16px; border: 1px solid rgba(255,255,255,0.35); color: #fff; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; background: linear-gradient(180deg, rgba(255,255,255,0.25), rgba(0,0,0,0.12)) #0F7B5F; box-shadow: 0 4px 0 rgba(0,0,0,0.25), 0 10px 20px rgba(0,0,0,0.18), inset 0 1px 0 rgba(255,255,255,0.35)"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"></path><rect x="3" y="9" width="18" height="8" rx="2"></rect><path d="M6 14h12v8H6z"></path></svg>Descargar todos en un PDF</button>
+<nav class="glass" aria-label="Menú principal" style="margin-top: 6px; height: 64px; flex-shrink: 0; border-radius: 22px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); font-size: 11px">
+<a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #33413A"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#33413A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9.5V21h14V9.5"></path><path d="M10 21v-6h4v6"></path></svg>Inicio</a>
+<a href="Agendar.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #33413A"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#33413A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Agenda</a>
+<a href="Cuentas.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #33413A"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#33413A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13v4"></path><rect x="3" y="7" width="18" height="13" rx="2"></rect><circle cx="16.5" cy="13.5" r="1.5"></circle></svg>Cuentas</a>
+<a href="Resumen.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #33413A"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#33413A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12A9 9 0 1 1 12 3v9z"></path><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"></path></svg>Resumen</a>
+<a href="Componentes.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-weight: 700; color: #0F6B53"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0F6B53" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"></path></svg>Ajustes</a>
+</nav>
+
+</div>
+</body></html>

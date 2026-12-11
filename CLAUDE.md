@@ -83,8 +83,34 @@ con foto, Supabase.
 - "Tasa de ahorro" en Reportes: qué número debe mostrar.
 - Moneda: ¿solo bolivianos o también dólares?
 
+## Cómo está organizado el código
+- index.html: la única página. Las pantallas se cambian por la dirección (#/inicio, #/cuentas, #/ingreso, #/gasto, #/ajustes, #/perfil).
+- css/estilos.css: colores y formas del diseño (variables arriba).
+- js/db.js (IndexedDB y datos en memoria), js/dinero.js (cálculos, formato "Bs 2.310,00"),
+  js/respaldo.js, js/seguridad.js (PIN), js/ui.js (íconos, ventanas, avisos), js/nav.js, js/instalar.js, js/app.js (arranque y rutas).
+- js/pantallas/: un archivo por pantalla.
+- sw.js: modo sin internet. AL PUBLICAR CAMBIOS: subir VERSION en sw.js y en js/version.js (iguales),
+  y si se agrega un archivo nuevo, sumarlo a la lista ARCHIVOS de sw.js.
+- diseno/: el diseño original de Delfín, solo como referencia (no lo usa la app).
+- Los montos se guardan en centavos. Movimientos: clase 'ingreso' (con partes: grupo, monto, cuentaId),
+  'gasto' (tipoId, grupo, cuentaId) o 'transferencia' (desdeId, haciaId).
+
+## Decisiones provisionales de la Etapa 1 (el usuario pidió avanzar; se pueden cambiar)
+- Sin datos de ejemplo: solo viene creado "Diezmo y ofrendas". Hay textos guía en cada lugar.
+- Ingresos extraordinarios: como la regla no está decidida, la persona elige en cada uno
+  "Repartirlo 20/50/30" o "Todo al ahorro".
+- Moneda: solo Bolivianos (campo visible pero fijo).
+- Gasto del grupo Ahorro: baja el ahorro apartado. Si supera el 20% de lo ahorrado, solo AVISA (no bloquea).
+- "Ahorro que ya tenías": campo opcional en Configura y en Ajustes (se suma al ahorro apartado).
+- Diezmo rápido: el monto queda vacío; se muestra "el 10% es Bs X" con un botón "Usar" opcional.
+- PIN de 4 números. Se pide al abrir y al volver después de 5 minutos. El respaldo NO incluye el PIN.
+- Aviso "Gustos al X%" en Inicio cuando se gastó 80% o más de la parte de gustos de los ingresos del mes.
+- Un gasto puede cambiar de grupo solo para ese gasto (el diezmo siempre es Necesidad).
+- Sin botón "Foto" ni campana en Inicio; Agenda y Resumen muestran "Próximamente".
+- Para borrar una cuenta, primero hay que borrar sus movimientos.
+
 ## Estado del trabajo
-- (Actualizar aquí cada vez que se termine una parte.)
 - Repositorio en GitHub: nicolasoliversullca-alt/cash-buho (público). Claude trabaja en
   una computadora en la nube, no en la PC del usuario: todo se sube a GitHub.
-- Plan explicado al usuario; esperando respuestas a las preguntas de la Etapa 1.
+- Etapa 1 construida completa (v1.0.0) y probada en navegador automático. Falta que el usuario la
+  pruebe con GitHub Pages y confirme.
