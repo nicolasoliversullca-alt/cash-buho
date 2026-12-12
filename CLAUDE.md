@@ -1,6 +1,8 @@
 # Cash-Búho · Reglas y decisiones del proyecto
 
-App de finanzas personales para un grupo de jóvenes. Este archivo guarda las reglas
+App de finanzas personales para un grupo de jóvenes. El cliente es **Delfín**: todo lo del
+diseño y las instrucciones vienen de él y se hace "tal cual él pidió". Lo que Claude agregó
+de más (avisos, ahorro inicial, etc.) se mantiene, acomodado a lo que él pidió. Este archivo guarda las reglas
 de trabajo y las decisiones ya tomadas. Léelo al empezar cada sesión.
 
 ## Cómo trabajar con el usuario
@@ -23,7 +25,7 @@ de trabajo y las decisiones ya tomadas. Léelo al empezar cada sesión.
 - Respaldo manual: "Exportar respaldo" descarga un JSON con todos los datos;
   "Importar respaldo" lo restaura avisando antes de reemplazar. La app recuerda
   hacer respaldo cada 2 semanas.
-- Hosting gratis (GitHub Pages o Cloudflare Pages). Se decide al final.
+- Hosting: GitHub Pages → https://nicolasoliversullca-alt.github.io/cash-buho/
 - Base_de_datos/01_usuario_unico.sql (Supabase) NO se usa en esta etapa.
 - Los montos se guardan en centavos (números enteros) para evitar errores de redondeo.
 
@@ -43,7 +45,7 @@ de trabajo y las decisiones ya tomadas. Léelo al empezar cada sesión.
 3. El hombre más rico de Babilonia: guardar al menos una parte de todo lo que se gana.
 
 Cómo se aplica:
-- Al guardar un ingreso ordinario se reparte: primero 20% ahorro, luego 50%
+- Al guardar un ingreso (ordinario O extraordinario) se reparte: primero 20% ahorro, luego 50%
   necesidades y 30% gustos. Se elige a qué cuenta va cada parte. Los porcentajes se
   cambian en Ajustes.
 - Cada gasto se marca como Necesidad, Gusto o Ahorro.
@@ -63,54 +65,62 @@ Cómo se aplica:
   "Borrar cuenta" → "Borrar todos mis datos de este celular".
 - Ajustes: tarjeta "Respaldo" con Exportar, Importar y fecha del último respaldo.
 
-## Etapas
-Etapa 1 (actual):
-1. Configura tu app.
-2. Mis cuentas: crear efectivo, bancos y QR; pasar dinero entre cuentas.
-3. Nuevo ingreso con reparto 20/50/30.
-4. Nuevo gasto con tipo, grupo y cuenta (sin "Leer recibo con foto").
-5. Inicio: disponible para gastar, ahorro apartado, saldos y últimos movimientos.
-6. Exportar e importar respaldo, con recordatorio.
-7. Instalable (manifiesto e íconos) y sin internet (service worker).
+## Decisiones de Delfín sobre las preguntas (ya resueltas)
+- Deudas: cuadrito "Deudas" en Inicio (junto a Ingreso y Gasto) que abre la pantalla #/deudas con
+  dos secciones: "Lo que debo" (a quién, cuánto, fecha límite) y "Me deben" (deudores).
+  Las fechas límite salen en el calendario de la Agenda y en la campanita.
+- Ingresos extraordinarios: también se reparten 20/50/30.
+- Tasa de ahorro (Reportes) = resultado ÷ ingresos (lo que te quedó de lo que ganaste).
+- Moneda: solo bolivianos por ahora.
+- Agenda: se puede programar un ingreso fijo que se SUMA SOLO cada mes al llegar su fecha, y se
+  puede editar o quitar ("No llegó") si el pago no llegó como se esperaba.
+- Las notificaciones solo aparecen al abrir la app (no hay avisos con la app cerrada).
+- Campanita: botón desplegable con todo lo pendiente (ingresos automáticos por confirmar,
+  diezmo, pagos fijos cercanos, deudas por vencer, respaldo, gustos).
+- Sin "Leer recibo con foto" y sin Manuales por ahora.
+- No cambiar el estilo de la app (no se hace la personalización de estilos de Ajustes).
 
-Para después: Resumen, Agenda, Reportes, Manuales, estilos de Ajustes, leer recibo
-con foto, Supabase.
-
-## Preguntas sin resolver (no decidir sin el usuario)
-- Deudas: el diseño no tiene dónde registrarlas.
-- Ingresos extraordinarios: ¿se reparten o van completos al ahorro?
-- Agenda muestra gastos Bs 3.190 y Resumen Bs 2.490 en el mismo mes: aclarar qué suma cada una.
-- "Tasa de ahorro" en Reportes: qué número debe mostrar.
-- Moneda: ¿solo bolivianos o también dólares?
+## Decisiones provisionales (Delfín no las respondió; se pueden cambiar)
+- Agenda suma lo registrado + lo programado que falta del mes; Resumen suma SOLO lo registrado.
+  (Por eso en el diseño los números eran distintos.)
+- Un pago fijo se registra como gasto cuando la persona toca "Pagar" (no se resta solo).
+- Pagar una deuda es un gasto de Necesidad con el tipo "Pago de deudas" (tipo fijo y oculto en las listas).
+- Recibir un préstamo, prestar dinero y cobrar a un deudor mueven las cuentas, pero NO son
+  ingreso ni gasto (salen en Reportes → Flujo de efectivo).
+- Sin datos de ejemplo: solo viene creado "Diezmo y ofrendas". Hay textos guía en cada lugar.
+- Gasto del grupo Ahorro: baja el ahorro apartado. Si supera el 20% de lo ahorrado, solo AVISA (no bloquea).
+- "Ahorro que ya tenías": campo opcional en Configura y en Ajustes (se suma al ahorro apartado).
+- Diezmo rápido: el monto queda vacío; se muestra "el 10% es Bs X" con un botón "Usar" opcional.
+- PIN de 4 números. Se pide al abrir y al volver después de 5 minutos. El respaldo NO incluye el PIN.
+- Un gasto puede cambiar de grupo solo para ese gasto (el diezmo y el pago de deudas siempre son Necesidad).
+- Para borrar una cuenta, primero hay que borrar sus movimientos.
 
 ## Cómo está organizado el código
-- index.html: la única página. Las pantallas se cambian por la dirección (#/inicio, #/cuentas, #/ingreso, #/gasto, #/ajustes, #/perfil).
+- index.html: la única página. Pantallas por dirección: #/inicio, #/cuentas, #/ingreso, #/gasto,
+  #/deudas, #/agenda, #/resumen, #/reportes, #/ajustes, #/perfil.
 - css/estilos.css: colores y formas del diseño (variables arriba).
-- js/db.js (IndexedDB y datos en memoria), js/dinero.js (cálculos, formato "Bs 2.310,00"),
-  js/respaldo.js, js/seguridad.js (PIN), js/ui.js (íconos, ventanas, avisos), js/nav.js, js/instalar.js, js/app.js (arranque y rutas).
+- js/db.js (IndexedDB y datos en memoria; almacenes: ajustes, cuentas, tipos, casillas, movimientos,
+  deudas, programados), js/dinero.js (cálculos, formato "Bs 2.310,00", resumenPeriodo para Resumen y
+  Reportes), js/programados.js (ingresos que se suman solos), js/avisos.js (lista de la campanita),
+  js/excel.js (arma el .xlsx sin librerías), js/respaldo.js (versión 2: incluye deudas y programados;
+  acepta respaldos versión 1), js/seguridad.js (PIN), js/ui.js (íconos, ventanas, avisos), js/nav.js,
+  js/instalar.js, js/app.js (arranque y rutas).
 - js/pantallas/: un archivo por pantalla.
 - sw.js: modo sin internet. AL PUBLICAR CAMBIOS: subir VERSION en sw.js y en js/version.js (iguales),
   y si se agrega un archivo nuevo, sumarlo a la lista ARCHIVOS de sw.js.
 - diseno/: el diseño original de Delfín, solo como referencia (no lo usa la app).
 - Los montos se guardan en centavos. Movimientos: clase 'ingreso' (con partes: grupo, monto, cuentaId),
-  'gasto' (tipoId, grupo, cuentaId) o 'transferencia' (desdeId, haciaId).
-
-## Decisiones provisionales de la Etapa 1 (el usuario pidió avanzar; se pueden cambiar)
-- Sin datos de ejemplo: solo viene creado "Diezmo y ofrendas". Hay textos guía en cada lugar.
-- Ingresos extraordinarios: como la regla no está decidida, la persona elige en cada uno
-  "Repartirlo 20/50/30" o "Todo al ahorro".
-- Moneda: solo Bolivianos (campo visible pero fijo).
-- Gasto del grupo Ahorro: baja el ahorro apartado. Si supera el 20% de lo ahorrado, solo AVISA (no bloquea).
-- "Ahorro que ya tenías": campo opcional en Configura y en Ajustes (se suma al ahorro apartado).
-- Diezmo rápido: el monto queda vacío; se muestra "el 10% es Bs X" con un botón "Usar" opcional.
-- PIN de 4 números. Se pide al abrir y al volver después de 5 minutos. El respaldo NO incluye el PIN.
-- Aviso "Gustos al X%" en Inicio cuando se gastó 80% o más de la parte de gustos de los ingresos del mes.
-- Un gasto puede cambiar de grupo solo para ese gasto (el diezmo siempre es Necesidad).
-- Sin botón "Foto" ni campana en Inicio; Agenda y Resumen muestran "Próximamente".
-- Para borrar una cuenta, primero hay que borrar sus movimientos.
+  'gasto' (tipoId, grupo, cuentaId; deudaId si paga una deuda; programadoId+mesProgramado si es pago fijo),
+  'transferencia' (desdeId, haciaId) o 'deudaMov' (sub: recibido, prestado o cobro; deudaId, cuentaId).
+- Ingreso automático: clase 'ingreso' con automatico:true, confirmado, programadoId y mesProgramado.
+  "No llegó" lo borra y marca el mes en programado.omitidos para que no se vuelva a sumar.
 
 ## Estado del trabajo
 - Repositorio en GitHub: nicolasoliversullca-alt/cash-buho (público). Claude trabaja en
   una computadora en la nube, no en la PC del usuario: todo se sube a GitHub.
-- Etapa 1 construida completa (v1.0.0) y probada en navegador automático. Falta que el usuario la
-  pruebe con GitHub Pages y confirme.
+- v1.0.0: Etapa 1 (configura, cuentas, ingreso, gasto, inicio, respaldo, PWA).
+- v1.1.0: Deudas, Agenda (calendario y programados), campanita, Resumen y Reportes (PDF y Excel).
+  Probado en navegador automático (incluye actualizar desde datos de la v1.0.0). Falta que el
+  usuario y Delfín lo prueben en sus celulares.
+- Más adelante (solo si lo piden): sugerencias propias del usuario para Delfín, foto de recibo,
+  manuales, estilos, Supabase.

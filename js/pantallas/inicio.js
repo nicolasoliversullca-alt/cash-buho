@@ -1,17 +1,24 @@
 // =========================================================
 // Inicio · disponible para gastar, ahorro apartado, saldos,
-// avisos y últimos movimientos
+// campanita de avisos, accesos (Ingreso, Gasto, Deudas)
+// y últimos movimientos
 // =========================================================
 
-import { datos, guardarAjuste } from '../db.js';
-import { bs, disponible, ahorroApartado, totalPorTipo, presupuestoDelMes, nombreMes, fechaCorta, hoy } from '../dinero.js';
-import { cabecera, menuInferior, icono, esc, iniciales, montoVisible, ICONO_CUENTA, $ } from '../ui.js';
+import { datos, guardar, guardarAjuste, borrar } from '../db.js';
+import { bs, disponible, ahorroApartado, totalPorTipo, presupuestoDelMes, nombreMes, fechaCorta, hoy, cuandoVence } from '../dinero.js';
+import { cabecera, menuInferior, icono, esc, iniciales, montoVisible, confirmar, aviso, ICONO_CUENTA, $ } from '../ui.js';
 import { nav, ir } from '../nav.js';
 import { tocaRecordarRespaldo, exportarRespaldo, posponerRecordatorio, textoUltimoRespaldo } from '../respaldo.js';
+import { listaDeAvisos, proximoPagoFijo } from '../avisos.js';
+import { omitirMes } from '../programados.js';
 import { hojaTransferencia } from './cuentas.js';
+import { hojaDetalleMovDeuda } from './deudas.js';
 
 let verTodos = false;
+let panelAbierto = false;
 const CUANTOS = 8;
+
+export function salir() { panelAbierto = false; }
 
 export function pintar(raiz) {
   const perfil = datos.ajustes.perfil;
@@ -20,11 +27,12 @@ export function pintar(raiz) {
   const movs = datos.movimientos;
   const visibles = verTodos ? movs : movs.slice(0, CUANTOS);
   const sinCuentas = datos.cuentas.length === 0;
+  const avisos = listaDeAvisos();
 
   raiz.innerHTML = `
   <div class="pantalla">
     ${cabecera()}
-    <div class="saludo">
+    <div class="saludo" style="position:relative">
       <a href="#/perfil" aria-label="Mi perfil">
         <div class="avatar">${esc(iniciales(perfil.nombre))}</div>
         <div style="min-width:0">
@@ -32,6 +40,11 @@ export function pintar(raiz) {
           <div class="hola">Hola, ${esc(primerNombre)}</div>
         </div>
       </a>
+      <button class="b3d bs boton-cuadro campana" id="campana" aria-label="Avisos: ${avisos.length} pendientes" aria-expanded="${panelAbierto}">
+        ${icono('campana', { tam: 20 })}
+        ${avisos.length ? `<span class="globo">${avisos.length}</span>` : ''}
+      </button>
+      ${panelAbierto ? panelAvisos(avisos) : ''}
     </div>
 
     <div class="oscuro">
@@ -54,7 +67,8 @@ export function pintar(raiz) {
       <div class="texto">
         <b>1.</b> Crea tus cuentas: dónde tienes tu dinero hoy (billetera, banco, QR).<br>
         <b>2.</b> Cuando recibas dinero, toca <b>Ingreso</b>: la app aparta tu ahorro primero.<br>
-        <b>3.</b> Cada vez que gastes, toca <b>Gasto</b>.
+        <b>3.</b> Cada vez que gastes, toca <b>Gasto</b>.<br>
+        <b>4.</b> En <b>Agenda</b> programa tu sueldo y tus pagos fijos.
       </div>
       <a href="#/cuentas" class="b3d bp">${icono('cuentas')}Crear mis cuentas</a>
     </div>` : `
@@ -67,12 +81,13 @@ export function pintar(raiz) {
       </a>`).join('')}
     </div>`}
 
-    <div class="dos" style="gap:8px">
+    <div class="tres">
       <a href="#/ingreso" class="b3d bs accion ingreso">${icono('ingreso', { grosor: 2.2 })}Ingreso</a>
       <a href="#/gasto" class="b3d bs accion gasto">${icono('gasto', { grosor: 2.2 })}Gasto</a>
+      <a href="#/deudas" class="b3d bs accion deudas">${icono('deudas', { grosor: 2.2 })}Deudas</a>
     </div>
 
-    ${alertas()}
+    ${tarjetas()}
 
     <div class="h" style="margin-top:4px">Últimos movimientos</div>
     <div class="glass lista">
@@ -86,13 +101,72 @@ export function pintar(raiz) {
   </div>
   ${menuInferior('inicio')}`;
 
-  conectar(raiz);
+  conectar(raiz, avisos);
 }
 
-function alertas() {
+// ---------- Campanita: lista desplegable de pendientes ----------
+function panelAvisos(avisos) {
+  return `
+  <div class="glass panel-avisos" role="region" aria-label="Avisos pendientes">
+    <div class="tit">Pendientes${avisos.length ? ` (${avisos.length})` : ''}</div>
+    ${avisos.length ? avisos.map((a, i) => `
+      <div class="aviso-item">
+        <div class="ico ${a.color}">${icono(a.icono, { color: '#fff' })}</div>
+        <div class="cuerpo">
+          <div class="t1">${esc(a.titulo)}</div>
+          <div class="t2">${esc(a.texto)}</div>
+          <div class="acciones">
+            ${a.acciones.map((ac, j) => `<button class="b3d ${ac.principal ? 'bp' : 'bs'}" data-aviso="${i}" data-accion-n="${j}">${esc(ac.texto)}</button>`).join('')}
+          </div>
+        </div>
+      </div>`).join('') : '<div class="vacio">¡Todo al día! No tienes nada pendiente. ✓</div>'}
+  </div>`;
+}
+
+async function ejecutar(accion) {
+  switch (accion.tipo) {
+    case 'ir':
+      panelAbierto = false;
+      ir(accion.ruta);
+      return;
+    case 'confirmarIngreso': {
+      const m = datos.movimientos.find((x) => x.id === accion.id);
+      await guardar('movimientos', { ...m, confirmado: true });
+      aviso('Listo ✓');
+      break;
+    }
+    case 'noLlego': {
+      const m = datos.movimientos.find((x) => x.id === accion.id);
+      const ok = await confirmar(`¿Quitar el ingreso <b>${esc(m.nombre)}</b> de ${bs(m.monto)} del ${fechaCorta(m.fecha)}? Los saldos vuelven a como estaban. Si llega después, regístralo con el botón Ingreso.`, { si: 'Quitar', peligro: true });
+      if (!ok) return;
+      await omitirMes(m.programadoId, m.mesProgramado);
+      await borrar('movimientos', m.id);
+      aviso('Ingreso quitado');
+      break;
+    }
+    case 'descartarDiezmo': {
+      const m = datos.movimientos.find((x) => x.id === accion.id);
+      await guardar('movimientos', { ...m, diezmoDescartado: true });
+      break;
+    }
+    case 'omitirPago':
+      await omitirMes(accion.id, accion.mes);
+      aviso('Marcado: este mes no se paga');
+      break;
+    case 'respaldo':
+      await exportarRespaldo();
+      break;
+    case 'posponerRespaldo':
+      await posponerRecordatorio();
+      break;
+  }
+  nav.refrescar();
+}
+
+// Tarjetas de Inicio: respaldo, gustos y el próximo pago fijo (como en el diseño)
+function tarjetas() {
   let html = '';
 
-  // Recordatorio de respaldo cada 2 semanas
   if (tocaRecordarRespaldo()) {
     html += `
     <div class="glass alerta">
@@ -108,7 +182,6 @@ function alertas() {
     </div>`;
   }
 
-  // Aviso de gustos: cuánto del 30% de este mes ya se gastó
   const g = presupuestoDelMes('gustos', 'gusto');
   if (g.asignado > 0) {
     const pct = Math.round((g.gastado / g.asignado) * 100);
@@ -123,6 +196,17 @@ function alertas() {
       </div>`;
     }
   }
+
+  const prox = proximoPagoFijo();
+  if (prox) {
+    const cuando = cuandoVence(prox.fecha);
+    const texto = cuando === 'Hoy' ? 'vence hoy' : cuando === 'Mañana' ? 'vence mañana' : `vence ${cuando.toLowerCase()}`;
+    html += `
+    <a href="#/agenda" class="glass b3d alerta">
+      <div class="ico azul" style="width:32px;height:32px">${icono('agenda', { color: '#fff' })}</div>
+      <span style="flex-grow:1">${esc(prox.prog.nombre)} ${texto}</span><b>${montoVisible(bs(prox.prog.monto))}</b>
+    </a>`;
+  }
   return html;
 }
 
@@ -133,14 +217,15 @@ function nombreCuenta(id) {
 
 const COLOR_GRUPO = { necesidad: 'verde', gusto: 'naranja', ahorro: 'marron' };
 
-function filaMovimiento(m) {
+export function filaMovimiento(m) {
   const fecha = m.fecha === hoy() ? 'Hoy' : fechaCorta(m.fecha);
   if (m.clase === 'gasto') {
     const esDiezmo = m.tipoId === 'diezmo';
     const titulo = m.nota && !esDiezmo ? m.nota : m.nombreTipo;
+    const ic = esDiezmo ? 'corazon' : m.tipoId === 'deudas' ? 'deudas' : 'gasto';
     return `
     <button class="mov" data-mov="${m.id}">
-      <div class="ico ${esDiezmo ? 'verde' : COLOR_GRUPO[m.grupo]}">${icono(esDiezmo ? 'corazon' : 'gasto', { color: '#fff' })}</div>
+      <div class="ico ${esDiezmo ? 'verde' : m.tipoId === 'deudas' ? 'morado' : COLOR_GRUPO[m.grupo]}">${icono(ic, { color: '#fff' })}</div>
       <div class="txt"><div class="t1">${esc(titulo)}</div><div class="t2">${esc(m.nombreTipo)} · ${esc(nombreCuenta(m.cuentaId))} · ${fecha}</div></div>
       <div class="m menos">${montoVisible(bs(-m.monto))}</div>
     </button>`;
@@ -150,8 +235,24 @@ function filaMovimiento(m) {
     return `
     <button class="mov" data-mov="${m.id}">
       <div class="ico naranja">${icono('ingreso', { color: '#fff', grosor: 2.2 })}</div>
-      <div class="txt"><div class="t1">${esc(m.nombre)}</div><div class="t2">Ingreso${m.subtipo === 'extraordinario' ? ' extra' : ''} · ${esc(cuentas)} · ${fecha}</div></div>
+      <div class="txt"><div class="t1">${esc(m.nombre)}${m.automatico ? ' <span class="etiqueta verde">auto</span>' : ''}</div><div class="t2">Ingreso${m.subtipo === 'extraordinario' ? ' extra' : ''} · ${esc(cuentas)} · ${fecha}</div></div>
       <div class="m mas">${montoVisible(bs(m.monto, { signo: true }))}</div>
+    </button>`;
+  }
+  if (m.clase === 'deudaMov') {
+    const deuda = datos.deudas.find((d) => d.id === m.deudaId);
+    const persona = deuda ? deuda.persona : (m.persona || '');
+    const textos = {
+      recibido: [`Préstamo de ${persona}`, 'Te prestaron'],
+      prestado: [`Préstamo a ${persona}`, 'Prestaste'],
+      cobro: [`Cobro a ${persona}`, 'Te devolvieron'],
+    }[m.sub];
+    const sale = m.sub === 'prestado';
+    return `
+    <button class="mov" data-mov="${m.id}">
+      <div class="ico morado">${icono('deudas', { color: '#fff' })}</div>
+      <div class="txt"><div class="t1">${esc(textos[0])}</div><div class="t2">${textos[1]} · ${esc(nombreCuenta(m.cuentaId))} · ${fecha}</div></div>
+      <div class="m neutro">${montoVisible(sale ? bs(-m.monto) : bs(m.monto, { signo: true }))}</div>
     </button>`;
   }
   return `
@@ -162,21 +263,42 @@ function filaMovimiento(m) {
   </button>`;
 }
 
-function conectar(raiz) {
+// Al tocar un movimiento: abrir para editar o ver
+export function abrirMovimiento(m, alCambiar = nav.refrescar) {
+  if (m.clase === 'gasto') ir(`#/gasto?id=${m.id}`);
+  else if (m.clase === 'ingreso') ir(`#/ingreso?id=${m.id}`);
+  else if (m.clase === 'deudaMov') hojaDetalleMovDeuda(m, alCambiar);
+  else hojaTransferencia({ movimiento: m, alGuardar: alCambiar });
+}
+
+function conectar(raiz, avisos) {
   $(raiz, '#ojo').onclick = async () => {
     await guardarAjuste('ocultarMontos', !datos.ajustes.ocultarMontos);
     nav.refrescar();
   };
+  $(raiz, '#campana').onclick = (e) => {
+    e.stopPropagation();
+    panelAbierto = !panelAbierto;
+    nav.refrescar();
+  };
+  const panel = $(raiz, '.panel-avisos');
+  if (panel) {
+    panel.addEventListener('click', (e) => e.stopPropagation());
+    // Tocar fuera del panel lo cierra
+    setTimeout(() => document.addEventListener('click', function cerrar() {
+      document.removeEventListener('click', cerrar);
+      if (panelAbierto) { panelAbierto = false; nav.refrescar(); }
+    }), 0);
+    raiz.querySelectorAll('[data-aviso]').forEach((b) => {
+      b.onclick = () => ejecutar(avisos[b.dataset.aviso].acciones[b.dataset.accionN].accion);
+    });
+  }
+
   const verBtn = $(raiz, '#ver-todos');
   if (verBtn) verBtn.onclick = () => { verTodos = !verTodos; nav.refrescar(); };
 
   raiz.querySelectorAll('[data-mov]').forEach((b) => {
-    b.onclick = () => {
-      const m = datos.movimientos.find((x) => x.id === b.dataset.mov);
-      if (m.clase === 'gasto') ir(`#/gasto?id=${m.id}`);
-      else if (m.clase === 'ingreso') ir(`#/ingreso?id=${m.id}`);
-      else hojaTransferencia({ movimiento: m, alGuardar: nav.refrescar });
-    };
+    b.onclick = () => abrirMovimiento(datos.movimientos.find((x) => x.id === b.dataset.mov));
   });
 
   const respaldar = $(raiz, '#respaldar');

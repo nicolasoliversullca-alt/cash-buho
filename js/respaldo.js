@@ -12,7 +12,7 @@ import { diasDesde, fechaCorta, hoy } from './dinero.js';
 import { confirmar, aviso, esc } from './ui.js';
 
 const DIAS_ENTRE_RESPALDOS = 14;
-const VERSION_RESPALDO = 1;
+const VERSION_RESPALDO = 2; // 2: incluye deudas y programados (la versión 1 se sigue pudiendo importar)
 
 // Ajustes que NO van en el respaldo: el PIN se queda en cada celular.
 // Así, si alguien olvida su PIN, puede borrar e importar su respaldo.
@@ -31,6 +31,8 @@ export function armarRespaldo() {
       tipos: datos.tipos,
       casillas: datos.casillas,
       movimientos: datos.movimientos,
+      deudas: datos.deudas,
+      programados: datos.programados,
     },
   };
 }

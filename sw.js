@@ -10,7 +10,7 @@
 // descarga la nueva copia y la app se recarga sola.
 // =========================================================
 
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 const CACHE = `cashbuho-${VERSION}`;
 
 const ARCHIVOS = [
@@ -27,19 +27,25 @@ const ARCHIVOS = [
   'img/iconos/icono-maskable-512.png',
   'img/logo.png',
   'js/app.js',
+  'js/avisos.js',
   'js/db.js',
   'js/dinero.js',
+  'js/excel.js',
   'js/instalar.js',
   'js/nav.js',
+  'js/pantallas/agenda.js',
   'js/pantallas/ajustes.js',
   'js/pantallas/bloqueo.js',
   'js/pantallas/configura.js',
   'js/pantallas/cuentas.js',
+  'js/pantallas/deudas.js',
   'js/pantallas/gasto.js',
   'js/pantallas/ingreso.js',
   'js/pantallas/inicio.js',
   'js/pantallas/perfil.js',
-  'js/pantallas/proximamente.js',
+  'js/pantallas/reportes.js',
+  'js/pantallas/resumen.js',
+  'js/programados.js',
   'js/respaldo.js',
   'js/seguridad.js',
   'js/ui.js',

@@ -65,19 +65,24 @@ export function repartir(centavos, reparto = datos.ajustes.reparto) {
 
 // ---------- Saldos ----------
 
+// Cómo cambia cada movimiento el saldo de las cuentas: lista de [cuentaId, cambio]
+export function efectos(m) {
+  if (m.clase === 'ingreso') return m.partes.map((p) => [p.cuentaId, p.monto]);
+  if (m.clase === 'gasto') return [[m.cuentaId, -m.monto]];
+  if (m.clase === 'transferencia') return [[m.desdeId, -m.monto], [m.haciaId, m.monto]];
+  if (m.clase === 'deudaMov') {
+    // recibido: me prestaron (entra) · prestado: presté (sale) · cobro: me devolvieron (entra)
+    return [[m.cuentaId, m.sub === 'prestado' ? -m.monto : m.monto]];
+  }
+  return [];
+}
+
 // Saldo de una cuenta = saldo con el que se creó + lo que entró − lo que salió
 export function saldoCuenta(cuentaId) {
   const cuenta = datos.cuentas.find((c) => c.id === cuentaId);
   let saldo = cuenta ? cuenta.saldoInicial || 0 : 0;
   for (const m of datos.movimientos) {
-    if (m.clase === 'ingreso') {
-      for (const p of m.partes) if (p.cuentaId === cuentaId) saldo += p.monto;
-    } else if (m.clase === 'gasto') {
-      if (m.cuentaId === cuentaId) saldo -= m.monto;
-    } else if (m.clase === 'transferencia') {
-      if (m.desdeId === cuentaId) saldo -= m.monto;
-      if (m.haciaId === cuentaId) saldo += m.monto;
-    }
+    for (const [id, cambio] of efectos(m)) if (id === cuentaId) saldo += cambio;
   }
   return saldo;
 }
@@ -173,3 +178,128 @@ export const NOMBRES_TIPO_CUENTA = {
   banco: 'Banco',
   qr: 'QR',
 };
+
+// ---------- Deudas ----------
+
+// Cuánto ya se pagó (o cobró) de una deuda, y cuánto falta
+export function estadoDeuda(deuda) {
+  let pagado = 0;
+  for (const m of datos.movimientos) {
+    if (m.deudaId !== deuda.id) continue;
+    if (deuda.lado === 'debo' && m.clase === 'gasto') pagado += m.monto;
+    if (deuda.lado === 'meDeben' && m.clase === 'deudaMov' && m.sub === 'cobro') pagado += m.monto;
+  }
+  const pendiente = Math.max(deuda.monto - pagado, 0);
+  return { pagado, pendiente, saldada: pendiente === 0 };
+}
+
+export function totalDeudas(lado) {
+  return datos.deudas.filter((d) => d.lado === lado).reduce((s, d) => s + estadoDeuda(d).pendiente, 0);
+}
+
+// ---------- Resumen de un periodo (para Resumen y Reportes) ----------
+
+// Suma todo lo que pasó entre dos fechas (incluidas): "2026-12-01" a "2026-12-31"
+export function resumenPeriodo(desde, hasta) {
+  const r = {
+    ingOrd: 0, ingExtra: 0,
+    diezmo: 0, necesidades: 0, gustos: 0, conAhorro: 0,
+    ahorroPartes: 0, asignadoNec: 0, asignadoGus: 0,
+    porTipo: {},
+    otrasEntradas: 0, otrasSalidas: 0,
+  };
+  for (const m of datos.movimientos) {
+    if (m.fecha < desde || m.fecha > hasta) continue;
+    if (m.clase === 'ingreso') {
+      if (m.subtipo === 'extraordinario') r.ingExtra += m.monto; else r.ingOrd += m.monto;
+      for (const p of m.partes) {
+        if (p.grupo === 'ahorro') r.ahorroPartes += p.monto;
+        if (p.grupo === 'necesidades') r.asignadoNec += p.monto;
+        if (p.grupo === 'gustos') r.asignadoGus += p.monto;
+      }
+    } else if (m.clase === 'gasto') {
+      if (m.tipoId === 'diezmo') r.diezmo += m.monto;
+      else if (m.grupo === 'gusto') r.gustos += m.monto;
+      else if (m.grupo === 'ahorro') r.conAhorro += m.monto;
+      else r.necesidades += m.monto;
+      r.porTipo[m.nombreTipo] = (r.porTipo[m.nombreTipo] || 0) + m.monto;
+    } else if (m.clase === 'deudaMov') {
+      if (m.sub === 'prestado') r.otrasSalidas += m.monto; else r.otrasEntradas += m.monto;
+    }
+  }
+  r.ingresos = r.ingOrd + r.ingExtra;
+  r.gastos = r.diezmo + r.necesidades + r.gustos + r.conAhorro;
+  r.resultado = r.ingresos - r.gastos;
+  // Ahorro apartado neto: lo que se apartó menos lo que se usó del ahorro
+  r.ahorroNeto = r.ahorroPartes - r.conAhorro;
+  // Tasa de ahorro (como en el diseño): lo que quedó ÷ lo que se ganó
+  r.tasa = r.ingresos > 0 ? Math.round((r.resultado / r.ingresos) * 100) : null;
+  r.entradas = r.ingresos + r.otrasEntradas;
+  r.salidas = r.gastos + r.otrasSalidas;
+  return r;
+}
+
+// Dinero total en cuentas al empezar un día (sin contar los movimientos de ese día)
+export function saldoTotalAntesDe(fechaISO) {
+  let total = datos.cuentas.reduce((s, c) => s + (c.saldoInicial || 0), 0);
+  for (const m of datos.movimientos) {
+    if (m.fecha >= fechaISO) continue;
+    for (const [, cambio] of efectos(m)) total += cambio;
+  }
+  return total;
+}
+
+// ---------- Más fechas (calendario) ----------
+
+// "2026-12" → 31
+export function diasDelMes(mes) {
+  const [a, m] = mes.split('-').map(Number);
+  return new Date(a, m, 0).getDate();
+}
+
+// Fecha de un día del mes; si el mes no tiene ese día (ej. 31 de febrero), usa el último
+export function fechaEnMes(mes, dia) {
+  return `${mes}-${String(Math.min(dia, diasDelMes(mes))).padStart(2, '0')}`;
+}
+
+export function sumarMeses(mes, n) {
+  const [a, m] = mes.split('-').map(Number);
+  const d = new Date(a, m - 1 + n, 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+}
+
+// Días entre dos fechas ISO (b − a). Positivo si b es después.
+export function diasEntre(a, b) {
+  const [y1, m1, d1] = a.split('-').map(Number);
+  const [y2, m2, d2] = b.split('-').map(Number);
+  return Math.round((Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) / 86400000);
+}
+
+export function sumarDias(fechaISO, n) {
+  const [a, m, d] = fechaISO.split('-').map(Number);
+  const f = new Date(Date.UTC(a, m - 1, d + n));
+  return f.toISOString().slice(0, 10);
+}
+
+const DIAS_SEMANA = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+// "2026-12-01" → "Martes 1 de diciembre"
+export function fechaLarga(fechaISO) {
+  const [a, m, d] = fechaISO.split('-').map(Number);
+  const dia = DIAS_SEMANA[new Date(a, m - 1, d).getDay()];
+  return `${dia} ${d} de ${MESES[m - 1]}`;
+}
+
+export function nombreMesCorto(mes) {
+  const n = MESES[Number(mes.split('-')[1]) - 1];
+  return n[0].toUpperCase() + n.slice(1, 3);
+}
+
+// "En 3 días", "Hoy", "Mañana", "Venció hace 2 días"
+export function cuandoVence(fechaISO) {
+  const d = diasEntre(hoy(), fechaISO);
+  if (d === 0) return 'Hoy';
+  if (d === 1) return 'Mañana';
+  if (d > 1) return `En ${d} días`;
+  if (d === -1) return 'Venció ayer';
+  return `Venció hace ${-d} días`;
+}

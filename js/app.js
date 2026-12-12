@@ -23,12 +23,14 @@ import * as ingreso from './pantallas/ingreso.js';
 import * as gasto from './pantallas/gasto.js';
 import * as ajustes from './pantallas/ajustes.js';
 import * as perfil from './pantallas/perfil.js';
-import * as proximamente from './pantallas/proximamente.js';
+import * as deudas from './pantallas/deudas.js';
+import * as agenda from './pantallas/agenda.js';
+import * as resumen from './pantallas/resumen.js';
+import * as reportes from './pantallas/reportes.js';
+import { sumarIngresosAutomaticos } from './programados.js';
 
 const PANTALLAS = {
-  inicio, cuentas, ingreso, gasto, ajustes, perfil,
-  agenda: proximamente,
-  resumen: proximamente,
+  inicio, cuentas, ingreso, gasto, ajustes, perfil, deudas, agenda, resumen, reportes,
 };
 
 const raiz = document.getElementById('app');
@@ -76,7 +78,11 @@ document.addEventListener('click', (e) => {
           ['#/inicio', 'inicio', 'verde', 'Inicio'],
           ['#/ingreso', 'ingreso', 'naranja', 'Nuevo ingreso'],
           ['#/gasto', 'gasto', 'rojo', 'Nuevo gasto'],
+          ['#/deudas', 'deudas', 'morado', 'Deudas'],
           ['#/cuentas', 'cuentas', 'azul', 'Mis cuentas'],
+          ['#/agenda', 'agenda', 'azul', 'Agenda'],
+          ['#/resumen', 'resumen', 'verde', 'Resumen'],
+          ['#/reportes', 'grafico', 'azul', 'Reportes'],
           ['#/perfil', 'persona', 'verde', 'Mi perfil'],
           ['#/ajustes', 'ajustes', 'gris', 'Ajustes'],
         ].map(([href, ic, color, texto]) => `
@@ -134,6 +140,11 @@ async function arrancar() {
     return;
   }
   if (tienePin()) sesion.bloqueada = true;
+  // Ingresos fijos de la Agenda cuya fecha ya llegó: se suman solos
+  if (datos.ajustes.perfil) await sumarIngresosAutomaticos();
+  document.addEventListener('visibilitychange', async () => {
+    if (document.visibilityState === 'visible' && datos.ajustes.perfil && (await sumarIngresosAutomaticos())) dibujar();
+  });
   vigilarSalidas(dibujar);
   window.addEventListener('hashchange', dibujar);
   dibujar();

@@ -8,6 +8,9 @@ funciona sin internet y guarda los datos **solo en el celular** de cada persona.
 2. **Diezmo y ofrendas** → se registra como un gasto (acceso rápido al guardar un ingreso).
 3. **Disponible para gastar** = total en cuentas − ahorro apartado.
 4. Pasar dinero entre cuentas no es un gasto.
+5. **Deudas**: lo que debes y lo que te deben, con fechas límite (salen en la Agenda y en la campanita).
+6. **Agenda**: ingresos fijos que se suman solos cada mes y pagos fijos que te avisa antes.
+7. **Resumen y Reportes**: estado de resultados y flujo de efectivo por mes, semestre o año (PDF y Excel).
 
 ## Probarla
 Abrir el enlace de GitHub Pages en Chrome (PC o Android) o Safari (iPhone).

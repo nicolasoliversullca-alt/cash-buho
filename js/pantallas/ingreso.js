@@ -12,6 +12,7 @@ import { bs, leerMonto, montoParaCasilla, repartir, hoy, NOMBRES_PARTE } from '.
 import { cabecera, tituloVolver, menuInferior, icono, esc, abrirHoja, confirmar, aviso, marcarError, $ } from '../ui.js';
 import { ir } from '../nav.js';
 import { hojaCuenta } from './cuentas.js';
+import { omitirMes } from '../programados.js';
 
 const COLOR_PARTE = { ahorro: 'var(--g-ahorro)', necesidades: 'var(--g-necesidad)', gustos: 'var(--g-gusto)' };
 
@@ -42,7 +43,7 @@ function estadoInicial(m) {
       fecha: m.fecha,
       dePartede: m.dePartede || '',
       descripcion: m.descripcion || '',
-      modo: m.modo || 'repartir',
+      modo: 'repartir',
       reparto: m.reparto || datos.ajustes.reparto,
       cuentas: {
         ahorro: cuentaValida(porGrupo.ahorro),
@@ -60,7 +61,7 @@ function estadoInicial(m) {
     fecha: hoy(),
     dePartede: '',
     descripcion: '',
-    modo: null, // solo para extraordinarios: 'repartir' o 'ahorro' (lo elige la persona)
+    modo: 'repartir',
     reparto: datos.ajustes.reparto,
     cuentas: {
       ahorro: cuentaValida(ultimas.ahorro),
@@ -146,30 +147,14 @@ function dibujar(raiz, original) {
 }
 
 function repartoHTML(esOrd, r) {
-  // Ingresos extraordinarios: la persona elige qué hacer con cada uno
-  // (la regla general todavía no está decidida; ver CLAUDE.md)
-  if (!esOrd && !st.modo) {
-    return `
-    <div class="glass tarjeta">
-      <div class="h-peq">¿Qué hacemos con este ingreso?</div>
-      <div class="opciones-reparto">
-        <button class="b3d bs opcion" data-modo="repartir"><input type="radio" tabindex="-1"><span><b>Repartirlo</b> como un ingreso ordinario: ${r.ahorro}% ahorro, ${r.necesidades}% necesidades y ${r.gustos}% gustos.</span></button>
-        <button class="b3d bs opcion" data-modo="ahorro"><input type="radio" tabindex="-1"><span><b>Todo al ahorro.</b> Se guarda completo como ahorro apartado.</span></button>
-      </div>
-    </div>`;
-  }
-  const partes = !esOrd && st.modo === 'ahorro'
-    ? [['ahorro', 100]]
-    : [['ahorro', r.ahorro], ['necesidades', r.necesidades], ['gustos', r.gustos]];
+  // Ordinarios y extraordinarios se reparten igual (decisión del cliente)
+  const partes = [['ahorro', r.ahorro], ['necesidades', r.necesidades], ['gustos', r.gustos]];
   return `
   <div class="glass tarjeta">
     <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">
       <div class="h-peq">Reparto y depósito</div>
-      ${!esOrd ? `<button class="sub" id="cambiar-modo" style="text-decoration:underline">Cambiar</button>` : ''}
     </div>
-    <div class="texto">${partes.length > 1
-      ? 'Primero se aparta el ahorro. Elige en qué cuenta se deposita cada parte.'
-      : 'Todo este ingreso se suma a tu ahorro apartado. Elige en qué cuenta se deposita.'}</div>
+    <div class="texto">Primero se aparta el ahorro. Elige en qué cuenta se deposita cada parte.</div>
     <div>
       ${partes.map(([grupo, pct]) => `
       <div class="parte">
@@ -186,7 +171,6 @@ function repartoHTML(esOrd, r) {
 // Calcula cuánto va a cada parte según el monto escrito
 function calcularPartes() {
   const monto = leerMonto(st.monto) || 0;
-  if (st.subtipo === 'extraordinario' && st.modo === 'ahorro') return { ahorro: monto };
   return repartir(monto, st.reparto);
 }
 
@@ -214,11 +198,6 @@ function conectar(raiz, original) {
   raiz.querySelectorAll('[data-casilla]').forEach((b) => {
     b.onclick = () => { st.casillaId = b.dataset.casilla; dibujar(raiz, original); };
   });
-  raiz.querySelectorAll('[data-modo]').forEach((b) => {
-    b.onclick = () => { st.modo = b.dataset.modo; dibujar(raiz, original); };
-  });
-  const cambiarModo = $(raiz, '#cambiar-modo');
-  if (cambiarModo) cambiarModo.onclick = () => { st.modo = null; dibujar(raiz, original); };
 
   const agregarCasilla = $(raiz, '#agregar-casilla');
   if (agregarCasilla) agregarCasilla.onclick = () => hojaCasilla((c) => { st.casillaId = c.id; dibujar(raiz, original); });
@@ -237,6 +216,8 @@ function conectar(raiz, original) {
   const eliminar = $(raiz, '#eliminar');
   if (eliminar) eliminar.onclick = async () => {
     if (await confirmar('¿Eliminar este ingreso? Los saldos de las cuentas y el ahorro apartado vuelven a como estaban antes.', { si: 'Eliminar', peligro: true })) {
+      // Si lo había sumado la Agenda, que no lo vuelva a sumar este mes
+      if (original.programadoId) await omitirMes(original.programadoId, original.mesProgramado);
       await borrar('movimientos', original.id);
       aviso('Ingreso eliminado');
       salir();
@@ -262,7 +243,6 @@ async function guardarIngreso(raiz, original) {
   if (!monto) return marcarError($(raiz, '[data-campo=monto]'), 'Escribe el monto. Ej.: 6.000 o 6000,50');
   if (!st.fecha) return marcarError($(raiz, '[data-campo=fecha]'), 'Elige la fecha.');
   if (!datos.cuentas.length) return marcarError(null, 'Primero crea una cuenta para recibir el dinero.');
-  if (!esOrd && !st.modo) return marcarError(null, 'Elige si este ingreso se reparte o va todo al ahorro.');
 
   const montos = calcularPartes();
   const partes = Object.entries(montos)
@@ -279,7 +259,8 @@ async function guardarIngreso(raiz, original) {
     fecha: st.fecha,
     dePartede: st.dePartede.trim(),
     descripcion: st.descripcion.trim(),
-    modo: esOrd ? 'repartir' : st.modo,
+    modo: 'repartir',
+    confirmado: original && original.automatico ? true : original?.confirmado,
     reparto: st.reparto,
     partes,
   });

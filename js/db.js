@@ -10,14 +10,18 @@
 // =========================================================
 
 const NOMBRE_BD = 'cashbuho';
-const VERSION_BD = 1;
+const VERSION_BD = 2; // 2: se agregaron 'deudas' y 'programados'
 
 // Las "tablas" (en IndexedDB se llaman almacenes)
-export const ALMACENES = ['ajustes', 'cuentas', 'tipos', 'casillas', 'movimientos'];
+export const ALMACENES = ['ajustes', 'cuentas', 'tipos', 'casillas', 'movimientos', 'deudas', 'programados'];
+export const LISTAS = ALMACENES.filter((n) => n !== 'ajustes');
 
 // Lo que la app trae creado desde el inicio.
 // Solo "Diezmo y ofrendas": el resto lo crea cada persona.
 export const TIPO_DIEZMO = { id: 'diezmo', nombre: 'Diezmo y ofrendas', grupo: 'necesidad', fijo: true, orden: 0 };
+// Los pagos de deudas se registran como gasto de Necesidad (regla 50/30/20).
+// Este tipo no aparece en Nuevo gasto: se usa desde la pantalla Deudas.
+export const TIPO_DEUDAS = { id: 'deudas', nombre: 'Pago de deudas', grupo: 'necesidad', fijo: true, oculto: true, orden: 1 };
 
 export const AJUSTES_INICIALES = {
   perfil: null,            // { nombre, diaCobro, ciudad, moneda, creado }
@@ -37,6 +41,8 @@ export const datos = {
   tipos: [],
   casillas: [],
   movimientos: [],
+  deudas: [],
+  programados: [],
 };
 
 let bd = null;
@@ -47,7 +53,7 @@ function abrir() {
     pedido.onupgradeneeded = () => {
       const b = pedido.result;
       if (!b.objectStoreNames.contains('ajustes')) b.createObjectStore('ajustes', { keyPath: 'clave' });
-      for (const nombre of ['cuentas', 'tipos', 'casillas', 'movimientos']) {
+      for (const nombre of LISTAS) {
         if (!b.objectStoreNames.contains(nombre)) b.createObjectStore(nombre, { keyPath: 'id' });
       }
     };
@@ -75,19 +81,18 @@ function terminar(transaccion) {
 export async function cargar() {
   bd = await abrir();
   const t = bd.transaction(ALMACENES, 'readonly');
-  const [ajustes, cuentas, tipos, casillas, movimientos] = await Promise.all(
+  const [ajustes, ...listas] = await Promise.all(
     ALMACENES.map((n) => esperar(t.objectStore(n).getAll()))
   );
   datos.ajustes = { ...AJUSTES_INICIALES };
   for (const fila of ajustes) datos.ajustes[fila.clave] = fila.valor;
-  datos.cuentas = cuentas;
-  datos.tipos = tipos;
-  datos.casillas = casillas;
-  datos.movimientos = movimientos;
+  LISTAS.forEach((n, i) => { datos[n] = listas[i]; });
   ordenar();
 
-  // Si falta el tipo "Diezmo y ofrendas", lo creamos
-  if (!datos.tipos.some((x) => x.id === TIPO_DIEZMO.id)) await guardar('tipos', { ...TIPO_DIEZMO });
+  // Tipos que la app trae creados: si faltan, los creamos
+  for (const tipo of [TIPO_DIEZMO, TIPO_DEUDAS]) {
+    if (!datos.tipos.some((x) => x.id === tipo.id)) await guardar('tipos', { ...tipo });
+  }
 }
 
 function ordenar() {
@@ -96,6 +101,8 @@ function ordenar() {
   datos.casillas.sort((a, b) => (a.creado || '').localeCompare(b.creado || ''));
   // Movimientos: los más nuevos primero
   datos.movimientos.sort((a, b) => b.fecha.localeCompare(a.fecha) || (b.creado || '').localeCompare(a.creado || ''));
+  datos.deudas.sort((a, b) => (a.fechaLimite || '9999').localeCompare(b.fechaLimite || '9999') || (a.creado || '').localeCompare(b.creado || ''));
+  datos.programados.sort((a, b) => a.dia - b.dia || (a.creado || '').localeCompare(b.creado || ''));
 }
 
 export async function guardarAjuste(clave, valor) {
@@ -132,7 +139,7 @@ export async function reemplazarTodo(nuevos, ajustesQueSeQuedan = {}) {
   for (const n of ALMACENES) t.objectStore(n).clear();
   const ajustes = { ...AJUSTES_INICIALES, ...(nuevos.ajustes || {}), ...ajustesQueSeQuedan };
   for (const [clave, valor] of Object.entries(ajustes)) t.objectStore('ajustes').put({ clave, valor });
-  for (const n of ['cuentas', 'tipos', 'casillas', 'movimientos']) {
+  for (const n of LISTAS) {
     for (const obj of nuevos[n] || []) t.objectStore(n).put(obj);
   }
   await terminar(t);

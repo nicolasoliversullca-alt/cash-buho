@@ -88,7 +88,7 @@ export function pintar(raiz) {
       </div>
       <div class="h-peq">Tipos de gasto</div>
       <div class="chips">
-        ${datos.tipos.map((t) => `
+        ${datos.tipos.filter((t) => !t.oculto).map((t) => `
           <span class="bs etiqueta-quitar"><span class="punto ${t.grupo}"></span>${esc(t.nombre)}
             ${t.fijo ? '<span class="fijo">fijo</span>' : `<button data-quitar-tipo="${t.id}" aria-label="Quitar ${esc(t.nombre)}">×</button>`}
           </span>`).join('')}
@@ -107,8 +107,7 @@ export function pintar(raiz) {
 
     <div class="glass tarjeta" id="tarjeta-instalar"></div>
 
-    <div class="sub centro" style="margin-top:4px">Cash-Búho · versión ${VERSION_APP}<br>
-      Próximamente: Agenda, Resumen, Reportes, Manuales y estilos de la app.</div>
+    <div class="sub centro" style="margin-top:4px">Cash-Búho · versión ${VERSION_APP}</div>
   </div>
   ${menuInferior('ajustes')}`;
 

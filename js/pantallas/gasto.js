@@ -17,7 +17,7 @@ let st = null;
 
 export function pintar(raiz, params) {
   const original = params.id ? datos.movimientos.find((m) => m.id === params.id && m.clase === 'gasto') : null;
-  const clave = params.id || (params.diezmo ? 'diezmo-' + params.diezmo : 'nuevo');
+  const clave = params.id || (params.diezmo ? 'diezmo-' + params.diezmo : params.programado ? `prog-${params.programado}-${params.mes}` : 'nuevo');
   if (!st || st.idPantalla !== clave) st = estadoInicial(original, params, clave);
   dibujar(raiz, original);
 }
@@ -35,6 +35,23 @@ function estadoInicial(m, params, clave) {
       fecha: m.fecha,
       nota: m.nota || '',
       ingresoId: m.ingresoId || null,
+    };
+  }
+  // Pago de un pago fijo de la Agenda: los datos vienen llenos
+  const prog = params.programado ? datos.programados.find((p) => p.id === params.programado) : null;
+  if (prog) {
+    const tipo = datos.tipos.find((t) => t.id === prog.tipoId);
+    return {
+      idPantalla: clave,
+      monto: montoParaCasilla(prog.monto),
+      tipoId: tipo ? tipo.id : null,
+      grupo: tipo ? prog.grupo || tipo.grupo : null,
+      cuentaId: datos.cuentas.some((c) => c.id === prog.cuentaId) ? prog.cuentaId : datos.cuentas[0]?.id || null,
+      fecha: hoy(),
+      nota: prog.nombre,
+      ingresoId: null,
+      programadoId: prog.id,
+      mesProgramado: params.mes,
     };
   }
   const diezmo = !!params.diezmo;
@@ -75,6 +92,13 @@ function dibujar(raiz, original) {
       <a href="#/ingreso">${icono('ingreso', { grosor: 2.2 })}Ingreso</a>
     </div>`}
 
+    ${st.programadoId && !original ? `
+    <div class="glass tarjeta" style="flex-direction:row;align-items:center;gap:12px">
+      <div class="ico naranja" style="width:38px;height:38px">${icono('agenda', { color: '#fff' })}</div>
+      <div style="flex-grow:1;min-width:0;font-size:13px;line-height:1.4">Pago fijo de la Agenda: <b>${esc(st.nota)}</b>.
+        Revisa el monto y la cuenta, y guarda.</div>
+    </div>` : ''}
+
     ${ingreso && esDiezmo && !original ? `
     <div class="glass tarjeta" style="flex-direction:row;align-items:center;gap:12px">
       <div class="ico verde" style="width:38px;height:38px">${icono('corazon', { color: '#fff' })}</div>
@@ -94,13 +118,13 @@ function dibujar(raiz, original) {
     <div class="glass tarjeta">
       <div class="h-peq">Tipo de gasto</div>
       <div class="chips">
-        ${datos.tipos.map((t) => `
+        ${datos.tipos.filter((t) => !t.oculto || t.id === st.tipoId).map((t) => `
           <button class="b3d chip ${t.id === st.tipoId ? 'sel' : 'bs'}" data-tipo="${t.id}">
             <span class="punto ${t.grupo}"></span>${esc(t.nombre)}
           </button>`).join('')}
         <button class="b3d chip add" id="agregar-tipo">+ Agregar tipo</button>
       </div>
-      ${datos.tipos.length <= 1 ? `<div class="ayuda">Crea tus tipos de gasto con "+ Agregar tipo".
+      ${datos.tipos.filter((t) => !t.oculto).length <= 1 ? `<div class="ayuda">Crea tus tipos de gasto con "+ Agregar tipo".
         Ej.: <b>Comida</b>, <b>Transporte</b>, <b>Servicios</b> (necesidades) o <b>Salidas</b> (gusto).</div>` : ''}
       <div style="display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--texto-2)">
         <span><span class="punto necesidad" style="margin-right:5px"></span>Necesidad (${datos.ajustes.reparto.necesidades}%)</span>
@@ -114,12 +138,14 @@ function dibujar(raiz, original) {
       <div class="h-peq">Grupo de este gasto</div>
       <div class="chips">
         ${['necesidad', 'gusto', 'ahorro'].map((g) => `
-          <button class="b3d chip ${g === st.grupo ? 'sel' : 'bs'}" data-grupo="${g}" ${esDiezmo && g !== 'necesidad' ? 'disabled' : ''}>
+          <button class="b3d chip ${g === st.grupo ? 'sel' : 'bs'}" data-grupo="${g}" ${(esDiezmo || st.tipoId === 'deudas') && g !== 'necesidad' ? 'disabled' : ''}>
             <span class="punto ${g}"></span>${NOMBRES_GRUPO[g]}
           </button>`).join('')}
       </div>
       <div class="ayuda">${esDiezmo
         ? 'El diezmo y las ofrendas se cuentan dentro de Necesidades.'
+        : st.tipoId === 'deudas'
+        ? 'Los pagos de deudas se cuentan dentro de Necesidades.'
         : st.grupo === 'ahorro'
           ? `Este gasto se paga con tu <b>ahorro apartado</b> (hoy: ${bs(ahorroApartado())}). La guía es usar hasta el 20% de lo ahorrado.`
           : `Normalmente "${esc(tipo.nombre)}" es ${NOMBRES_GRUPO[tipo.grupo].toLowerCase()}. Puedes cambiarlo solo para este gasto.`}</div>
@@ -228,6 +254,8 @@ async function guardarGasto(raiz, original) {
     fecha: st.fecha,
     nota: st.nota.trim(),
     ingresoId: st.ingresoId || null,
+    programadoId: st.programadoId || (original && original.programadoId) || null,
+    mesProgramado: st.mesProgramado || (original && original.mesProgramado) || null,
   });
   await guardarAjuste('ultimaCuentaGasto', st.cuentaId);
   salir();
