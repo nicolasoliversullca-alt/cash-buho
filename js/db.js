@@ -27,6 +27,7 @@ export const AJUSTES_INICIALES = {
   perfil: null,            // { nombre, diaCobro, ciudad, moneda, creado }
   pin: null,               // { sal, hash }  (el PIN nunca se guarda tal cual)
   reparto: { ahorro: 20, necesidades: 50, gustos: 30 },
+  guiaVista: false,        // ¿ya vio la guía de bienvenida?
   ofrecerDiezmo: true,     // ofrecer "Registrar diezmo y ofrendas" al guardar un ingreso
   ahorroInicial: 0,        // ahorro que la persona ya tenía al empezar (en centavos)
   ultimoRespaldo: null,    // fecha del último respaldo exportado

@@ -6,9 +6,10 @@
 // =========================================================
 
 import { datos, guardar, borrar } from '../db.js';
-import { bs, leerMonto, montoParaCasilla, repartir, hoy, mesActual, nombreMes, sumarMeses, diasDelMes, fechaEnMes, fechaLarga, resumenPeriodo, estadoDeuda, NOMBRES_PARTE } from '../dinero.js';
+import { bs, leerMonto, montoParaCasilla, repartir, hoy, mesActual, nombreMes, sumarMeses, diasDelMes, fechaEnMes, fechaLarga, resumenPeriodo, NOMBRES_PARTE } from '../dinero.js';
 import { cabecera, tituloVolver, menuInferior, icono, esc, abrirHoja, confirmar, aviso, marcarError, montoVisible, $ } from '../ui.js';
 import { nav, ir } from '../nav.js';
+import { estadoCuotas } from '../cuotas.js';
 import { estadoEn, aplicaEn, sumarIngresosAutomaticos } from '../programados.js';
 import { hojaCasilla } from './ingreso.js';
 import { hojaTipo } from './gasto.js';
@@ -81,11 +82,12 @@ function eventosDelMes(m) {
     const estado = estadoEn(p, m);
     ev.push({ tipo: p.clase === 'ingreso' ? 'ingresoFijo' : 'pagoFijo', fecha: fechaEnMes(m, p.dia), prog: p, estado, mes: m });
   }
+  // Cada cuota sin pagar de las deudas (o la fecha límite si es un solo pago)
   for (const d of datos.deudas) {
-    if (!d.fechaLimite || !d.fechaLimite.startsWith(m)) continue;
-    const e = estadoDeuda(d);
-    if (e.saldada) continue;
-    ev.push({ tipo: d.lado === 'debo' ? 'deuda' : 'cobro', fecha: d.fechaLimite, deuda: d, pendiente: e.pendiente });
+    for (const c of estadoCuotas(d)) {
+      if (!c.fecha.startsWith(m) || c.estado === 'pagada') continue;
+      ev.push({ tipo: d.lado === 'debo' ? 'deuda' : 'cobro', fecha: c.fecha, deuda: d, cuota: c, pendiente: c.falta });
+    }
   }
   return ev;
 }
@@ -140,7 +142,7 @@ function detalleDia(eventos) {
     return `
     <button class="item-dia" data-ir="#/deudas">
       <i class="${CLASE_PUNTO[e.tipo]}"></i>
-      <div class="txt"><div class="t1">${esc(e.deuda.persona)}</div><div class="t2">${e.tipo === 'deuda' ? 'Fecha límite de tu deuda' : 'Quedó en pagarte'}${e.deuda.concepto ? ' · ' + esc(e.deuda.concepto) : ''}</div></div>
+      <div class="txt"><div class="t1">${esc(e.deuda.persona)}</div><div class="t2">${e.cuota.total > 1 ? `Cuota ${e.cuota.numero} de ${e.cuota.total} · ` : ''}${e.tipo === 'deuda' ? 'Pago de tu deuda' : 'Quedó en pagarte'}${e.cuota.estado === 'atrasada' ? ' · atrasada' : e.cuota.estado === 'porConfirmar' ? ' · ¿se pagó?' : ''}${e.deuda.concepto ? ' · ' + esc(e.deuda.concepto) : ''}</div></div>
       <div class="m ${e.tipo === 'deuda' ? 'menos' : 'neutro'}">${bs(e.pendiente)}</div>
     </button>`;
   });

@@ -28,6 +28,8 @@ import * as agenda from './pantallas/agenda.js';
 import * as resumen from './pantallas/resumen.js';
 import * as reportes from './pantallas/reportes.js';
 import { sumarIngresosAutomaticos } from './programados.js';
+import { preguntarCuotas } from './pantallas/deudas.js';
+import { iniciarGuia, guiaPendiente, guiaActiva } from './guia.js';
 
 const PANTALLAS = {
   inicio, cuentas, ingreso, gasto, ajustes, perfil, deudas, agenda, resumen, reportes,
@@ -62,6 +64,12 @@ function dibujar() {
 
   modulo.pintar(raiz, params, pantalla);
   if (cambio) window.scrollTo(0, 0);
+
+  // En Inicio: la primera vez, la guía; si no, preguntar por las cuotas que llegaron
+  if (pantalla === 'inicio') {
+    if (guiaPendiente()) iniciarGuia();
+    else if (!guiaActiva()) setTimeout(preguntarCuotas, 500);
+  }
 }
 
 nav.refrescar = dibujar;

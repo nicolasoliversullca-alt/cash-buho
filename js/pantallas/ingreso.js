@@ -8,7 +8,7 @@
 // =========================================================
 
 import { datos, guardar, guardarAjuste, borrar } from '../db.js';
-import { bs, leerMonto, montoParaCasilla, repartir, hoy, NOMBRES_PARTE } from '../dinero.js';
+import { bs, leerMonto, montoParaCasilla, repartir, hoy, mesActual, sumarMeses, NOMBRES_PARTE } from '../dinero.js';
 import { cabecera, tituloVolver, menuInferior, icono, esc, abrirHoja, confirmar, aviso, marcarError, $ } from '../ui.js';
 import { ir } from '../nav.js';
 import { hojaCuenta } from './cuentas.js';
@@ -55,6 +55,7 @@ function estadoInicial(m) {
   return {
     idPantalla: 'nuevo',
     subtipo: 'ordinario',
+    repetir: null, // null = la app decide (sí, si esa casilla aún no se suma sola)
     casillaId: datos.casillas[0]?.id || null,
     nombreExtra: '',
     monto: '',
@@ -130,6 +131,8 @@ function dibujar(raiz, original) {
       </label>
     </div>
 
+    ${esOrd && !original ? repetirHTML() : ''}
+
     ${datos.cuentas.length ? repartoHTML(esOrd, r) : `
     <div class="glass tarjeta">
       <div class="h-peq">Reparto y depósito</div>
@@ -144,6 +147,38 @@ function dibujar(raiz, original) {
   ${menuInferior('inicio')}`;
 
   conectar(raiz, original);
+}
+
+// ¿Ya hay un ingreso fijo de la Agenda para esta casilla?
+function progDeCasilla(casillaId) {
+  return datos.programados.find((p) => p.clase === 'ingreso' && p.casillaId === casillaId);
+}
+
+function repetirActivo() {
+  if (st.repetir !== null) return st.repetir;
+  return !!st.casillaId && !progDeCasilla(st.casillaId);
+}
+
+// Opción: que este ingreso se sume solo cada mes (crea un ingreso fijo en la Agenda)
+function repetirHTML() {
+  const prog = st.casillaId && progDeCasilla(st.casillaId);
+  if (prog) {
+    return `
+    <div class="glass alerta">
+      <div class="ico verde" style="width:32px;height:32px">${icono('agenda', { color: '#fff' })}</div>
+      <span class="cuerpo"><b>${esc(prog.nombre)}</b> ya se suma solo cada mes (día ${prog.dia}). Lo puedes cambiar en la <a href="#/agenda" style="color:var(--verde-osc);font-weight:700">Agenda</a>.</span>
+    </div>`;
+  }
+  const dia = st.fecha ? Number(st.fecha.slice(8, 10)) : '';
+  return `
+  <div class="glass tarjeta" style="gap:6px">
+    <label class="fila-ajuste" style="cursor:pointer">
+      <div class="txt"><div class="h-peq">Sumarlo solo cada mes</div>
+        <div class="sub" id="texto-repetir">Cada día ${dia}, con el mismo monto y las mismas cuentas</div></div>
+      <span class="interruptor"><input type="checkbox" id="repetir" ${repetirActivo() ? 'checked' : ''}><span></span></span>
+    </label>
+    <div class="ayuda">Si el pago no llega o llega distinto, la campanita te preguntará y lo podrás editar.</div>
+  </div>`;
 }
 
 function repartoHTML(esOrd, r) {
@@ -211,6 +246,14 @@ function conectar(raiz, original) {
     },
   });
 
+  const repetir = $(raiz, '#repetir');
+  if (repetir) repetir.onchange = () => { st.repetir = repetir.checked; };
+  const campoFecha = $(raiz, '[data-campo=fecha]');
+  const textoRepetir = $(raiz, '#texto-repetir');
+  if (campoFecha && textoRepetir) campoFecha.addEventListener('input', () => {
+    if (campoFecha.value) textoRepetir.textContent = `Cada día ${Number(campoFecha.value.slice(8, 10))}, con el mismo monto y las mismas cuentas`;
+  });
+
   $(raiz, '#guardar').onclick = () => guardarIngreso(raiz, original);
 
   const eliminar = $(raiz, '#eliminar');
@@ -249,7 +292,23 @@ async function guardarIngreso(raiz, original) {
     .filter(([, m]) => m > 0)
     .map(([grupo, m]) => ({ grupo, monto: m, cuentaId: st.cuentas[grupo] }));
 
+  // ¿Se suma solo cada mes? Se crea el ingreso fijo en la Agenda y este ingreso queda como el de este mes
+  let enlace = {};
+  let creoProgramado = false;
+  const mesDelIngreso = st.fecha.slice(0, 7);
+  if (!original && esOrd && !progDeCasilla(st.casillaId) && repetirActivo()) {
+    const prog = await guardar('programados', {
+      clase: 'ingreso', nombre, casillaId: st.casillaId, subtipo: 'ordinario',
+      monto, dia: Number(st.fecha.slice(8, 10)), dePartede: st.dePartede.trim(),
+      // Si el ingreso es de un mes pasado, el automático empieza el próximo mes (para no duplicar)
+      cuentas: { ...st.cuentas }, desde: mesDelIngreso >= mesActual() ? mesDelIngreso : sumarMeses(mesActual(), 1), omitidos: {},
+    });
+    if (mesDelIngreso >= mesActual()) enlace = { programadoId: prog.id, mesProgramado: mesDelIngreso };
+    creoProgramado = true;
+  }
+
   const mov = await guardar('movimientos', {
+    ...enlace,
     ...(original || {}),
     clase: 'ingreso',
     subtipo: st.subtipo,
@@ -272,8 +331,9 @@ async function guardarIngreso(raiz, original) {
     ir('#/inicio');
     return;
   }
+  if (creoProgramado) aviso(`Listo ✓ ${nombre} se sumará solo cada día ${mov.fecha.slice(8, 10).replace(/^0/, '')}`, { segundos: 3.5 });
   if (datos.ajustes.ofrecerDiezmo) ofrecerDiezmo(mov);
-  else { aviso('Ingreso guardado ✓'); ir('#/inicio'); }
+  else { if (!creoProgramado) aviso('Ingreso guardado ✓'); ir('#/inicio'); }
 }
 
 // Después de guardar: acceso rápido para registrar el diezmo y las ofrendas

@@ -67,13 +67,24 @@ Cómo se aplica:
 
 ## Decisiones de Delfín sobre las preguntas (ya resueltas)
 - Deudas: cuadrito "Deudas" en Inicio (junto a Ingreso y Gasto) que abre la pantalla #/deudas con
-  dos secciones: "Lo que debo" (a quién, cuánto, fecha límite) y "Me deben" (deudores).
-  Las fechas límite salen en el calendario de la Agenda y en la campanita.
+  dos secciones: "Mis deudas" y "Mis deudores" (así se llaman, pedido del usuario).
+  Se elige en cuántos pagos se devuelve: un solo pago, semanal, mensual o personalizado
+  (número de pagos, fecha del primero y monto de cada cuota; la última cuota se ajusta).
+  Opción "descontar automáticamente": al abrir la app en la fecha de una cuota (o después),
+  la app PREGUNTA si se pagó. Sí → se registra el pago/cobro de esa cuota en la cuenta elegida.
+  No → queda "atrasada". Si no responde → queda en la campanita como tarea pendiente.
+  Las fechas de las cuotas salen en el calendario de la Agenda y en la campanita.
+- Al crear una deuda o deudor se puede indicar de/a qué cuenta salió/entró el dinero (botones de
+  cuentas con "+ Agregar cuenta"). El interruptor se activa tocando toda la fila.
 - Ingresos extraordinarios: también se reparten 20/50/30.
 - Tasa de ahorro (Reportes) = resultado ÷ ingresos (lo que te quedó de lo que ganaste).
 - Moneda: solo bolivianos por ahora.
 - Agenda: se puede programar un ingreso fijo que se SUMA SOLO cada mes al llegar su fecha, y se
   puede editar o quitar ("No llegó") si el pago no llegó como se esperaba.
+- Nuevo ingreso ordinario: opción "Sumarlo solo cada mes" (encendida si esa casilla todavía no se
+  suma sola). Crea el ingreso fijo en la Agenda con el mismo monto, día y cuentas.
+- Guía de bienvenida la primera vez (ventanitas que iluminan cada parte de Inicio), con
+  "Saltar guía". Se vuelve a ver en Ajustes → "Ver la guía otra vez".
 - Las notificaciones solo aparecen al abrir la app (no hay avisos con la app cerrada).
 - Campanita: botón desplegable con todo lo pendiente (ingresos automáticos por confirmar,
   diezmo, pagos fijos cercanos, deudas por vencer, respaldo, gustos).
@@ -102,7 +113,8 @@ Cómo se aplica:
 - js/db.js (IndexedDB y datos en memoria; almacenes: ajustes, cuentas, tipos, casillas, movimientos,
   deudas, programados), js/dinero.js (cálculos, formato "Bs 2.310,00", resumenPeriodo para Resumen y
   Reportes), js/programados.js (ingresos que se suman solos), js/avisos.js (lista de la campanita),
-  js/excel.js (arma el .xlsx sin librerías), js/respaldo.js (versión 2: incluye deudas y programados;
+  js/excel.js (arma el .xlsx sin librerías), js/cuotas.js (plan de pagos de deudas y la pregunta
+  "¿se pagó?"), js/guia.js (guía de bienvenida), js/respaldo.js (versión 2: incluye deudas y programados;
   acepta respaldos versión 1), js/seguridad.js (PIN), js/ui.js (íconos, ventanas, avisos), js/nav.js,
   js/instalar.js, js/app.js (arranque y rutas).
 - js/pantallas/: un archivo por pantalla.
@@ -112,6 +124,9 @@ Cómo se aplica:
 - Los montos se guardan en centavos. Movimientos: clase 'ingreso' (con partes: grupo, monto, cuentaId),
   'gasto' (tipoId, grupo, cuentaId; deudaId si paga una deuda; programadoId+mesProgramado si es pago fijo),
   'transferencia' (desdeId, haciaId) o 'deudaMov' (sub: recibido, prestado o cobro; deudaId, cuentaId).
+- Deuda: { lado 'debo'|'meDeben', persona, concepto, monto, fecha, plan, cuotas [{fecha, monto}],
+  fechaLimite (= última cuota), auto, cuentaAuto, noPagadas {fecha: true}, movInicialId }.
+  Qué cuota está pagada se calcula sumando lo pagado de la cuota más antigua a la más nueva.
 - Ingreso automático: clase 'ingreso' con automatico:true, confirmado, programadoId y mesProgramado.
   "No llegó" lo borra y marca el mes en programado.omitidos para que no se vuelva a sumar.
 
@@ -120,6 +135,8 @@ Cómo se aplica:
   una computadora en la nube, no en la PC del usuario: todo se sube a GitHub.
 - v1.0.0: Etapa 1 (configura, cuentas, ingreso, gasto, inicio, respaldo, PWA).
 - v1.1.0: Deudas, Agenda (calendario y programados), campanita, Resumen y Reportes (PDF y Excel).
+- v1.2.0: "Mis deudas"/"Mis deudores", cuotas con pago automático (con pregunta), arreglo del
+  interruptor y elección de cuenta en deudas, "Sumarlo solo cada mes" en ingresos, guía de bienvenida.
   Probado en navegador automático (incluye actualizar desde datos de la v1.0.0). Falta que el
   usuario y Delfín lo prueben en sus celulares.
 - Más adelante (solo si lo piden): sugerencias propias del usuario para Delfín, foto de recibo,

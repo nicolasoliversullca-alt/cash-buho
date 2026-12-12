@@ -9,6 +9,7 @@ import { bs, leerMonto, montoParaCasilla } from '../dinero.js';
 import { cabecera, menuInferior, icono, esc, confirmar, aviso, marcarError, $ } from '../ui.js';
 import { nav } from '../nav.js';
 import { exportarRespaldo, elegirArchivoParaImportar, textoUltimoRespaldo } from '../respaldo.js';
+import { iniciarGuia } from '../guia.js';
 import { sePuedeInstalar, instalar, yaEstaInstalada, esIPhone, alCambiarInstalable } from '../instalar.js';
 import { hojaTipo } from './gasto.js';
 import { hojaCasilla } from './ingreso.js';
@@ -105,6 +106,15 @@ export function pintar(raiz) {
       <div class="ayuda">Quitar un tipo o una casilla no borra los movimientos que ya guardaste.</div>
     </div>
 
+    <div class="glass tarjeta">
+      <div class="cabeza-grupo">
+        <div class="ico morado">${icono('libro', { color: '#fff' })}</div>
+        <div class="n">Guía de la app</div>
+      </div>
+      <div class="texto">Un recorrido corto que explica para qué sirve cada parte de Cash-Búho.</div>
+      <button class="b3d bs bsec" id="ver-guia" style="min-height:46px;font-size:14px">Ver la guía otra vez</button>
+    </div>
+
     <div class="glass tarjeta" id="tarjeta-instalar"></div>
 
     <div class="sub centro" style="margin-top:4px">Cash-Búho · versión ${VERSION_APP}</div>
@@ -145,6 +155,7 @@ function pintarInstalar(raiz) {
 }
 
 function conectar(raiz) {
+  $(raiz, '#ver-guia').onclick = () => iniciarGuia();
   pintarInstalar(raiz);
   salir();
   dejarDeEscuchar = alCambiarInstalable(() => pintarInstalar(raiz));

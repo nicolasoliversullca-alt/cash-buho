@@ -10,6 +10,7 @@ import { datos } from './db.js';
 import { bs, hoy, mesActual, sumarMeses, fechaEnMes, fechaCorta, diasEntre, cuandoVence, estadoDeuda, presupuestoDelMes } from './dinero.js';
 import { estadoEn, aplicaEn } from './programados.js';
 import { tocaRecordarRespaldo, textoUltimoRespaldo } from './respaldo.js';
+import { cuotasPorConfirmar, siguienteCuota } from './cuotas.js';
 
 const DIAS_ANTES_PAGO = 3;   // avisar pagos fijos desde 3 días antes
 const DIAS_ANTES_DEUDA = 7;  // avisar deudas desde 7 días antes
@@ -70,31 +71,42 @@ export function listaDeAvisos() {
     }
   }
 
-  // 4. Deudas mías con fecha límite cercana o vencida
-  for (const d of datos.deudas) {
-    if (!d.fechaLimite) continue;
-    const e = estadoDeuda(d);
-    if (e.saldada) continue;
-    const dias = diasEntre(hoyISO, d.fechaLimite);
-    if (d.lado === 'debo' && dias <= DIAS_ANTES_DEUDA) {
-      avisos.push({
-        id: 'deuda-' + d.id, icono: 'deudas', color: dias < 0 ? 'rojo' : 'naranja',
-        titulo: `Debes ${bs(e.pendiente)} a ${d.persona}`,
-        texto: `Fecha límite: ${cuandoVence(d.fechaLimite).toLowerCase()} (${fechaCorta(d.fechaLimite)}).`,
-        acciones: [{ texto: 'Ver deudas', accion: { tipo: 'ir', ruta: '#/deudas' }, principal: true }],
-      });
-    }
-    if (d.lado === 'meDeben' && dias <= DIAS_ANTES_PAGO) {
-      avisos.push({
-        id: 'cobro-' + d.id, icono: 'deudas', color: 'azul',
-        titulo: `${d.persona} te debe ${bs(e.pendiente)}`,
-        texto: `Quedó en pagarte: ${cuandoVence(d.fechaLimite).toLowerCase().replace('venció', 'debía pagar')} (${fechaCorta(d.fechaLimite)}).`,
-        acciones: [{ texto: 'Ver deudas', accion: { tipo: 'ir', ruta: '#/deudas' }, principal: true }],
-      });
-    }
+  // 4. Cuotas de deudas automáticas: "¿se pagó?" (si no se respondió al abrir la app)
+  for (const { deuda: d, cuota: c } of cuotasPorConfirmar()) {
+    const esPago = d.lado === 'debo';
+    const nCuota = c.total > 1 ? `Cuota ${c.numero} de ${c.total}` : 'Pago';
+    avisos.push({
+      id: `cuota-${d.id}-${c.fecha}`, icono: 'deudas', color: esPago ? 'naranja' : 'azul',
+      titulo: esPago ? `¿Pagaste a ${d.persona}?` : `¿${d.persona} te pagó?`,
+      texto: `${nCuota}: ${bs(c.falta)} · ${fechaCorta(c.fecha)}.`,
+      acciones: [
+        { texto: 'Sí, se pagó', accion: { tipo: 'cuotaSi', id: d.id, fecha: c.fecha }, principal: true },
+        { texto: 'No se pagó', accion: { tipo: 'cuotaNo', id: d.id, fecha: c.fecha } },
+      ],
+    });
   }
 
-  // 5. Respaldo cada 2 semanas
+  // 5. Deudas sin automático: la próxima cuota cercana o vencida
+  for (const d of datos.deudas) {
+    if (d.auto || estadoDeuda(d).saldada) continue;
+    const c = siguienteCuota(d);
+    if (!c) continue;
+    const dias = diasEntre(hoyISO, c.fecha);
+    const esPago = d.lado === 'debo';
+    if (dias > (esPago ? DIAS_ANTES_DEUDA : DIAS_ANTES_PAGO)) continue;
+    const nCuota = c.total > 1 ? `Cuota ${c.numero} de ${c.total} · ` : '';
+    avisos.push({
+      id: `deuda-${d.id}-${c.fecha}`, icono: 'deudas', color: dias < 0 ? 'rojo' : esPago ? 'naranja' : 'azul',
+      titulo: esPago ? `Debes ${bs(c.falta)} a ${d.persona}` : `${d.persona} te debe ${bs(c.falta)}`,
+      texto: `${nCuota}${esPago ? 'Fecha de pago' : 'Quedó en pagarte'}: ${cuandoVence(c.fecha).toLowerCase()} (${fechaCorta(c.fecha)}).`,
+      acciones: [
+        { texto: esPago ? 'Pagar' : 'Registrar cobro', accion: { tipo: 'ir', ruta: `#/deudas?pagar=${d.id}` }, principal: true },
+        { texto: 'Ver deudas', accion: { tipo: 'ir', ruta: '#/deudas' } },
+      ],
+    });
+  }
+
+  // 6. Respaldo cada 2 semanas
   if (tocaRecordarRespaldo()) {
     avisos.push({
       id: 'respaldo', icono: 'respaldo', color: 'azul',
@@ -107,7 +119,7 @@ export function listaDeAvisos() {
     });
   }
 
-  // 6. Gustos del mes al 80% o más
+  // 7. Gustos del mes al 80% o más
   const g = presupuestoDelMes('gustos', 'gusto');
   if (g.asignado > 0 && g.gastado >= g.asignado * 0.8) {
     const pct = Math.round((g.gastado / g.asignado) * 100);

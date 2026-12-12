@@ -113,7 +113,7 @@ export function pintar(raiz) {
     });
     await pedirAlmacenamientoPersistente();
     aviso(`¡Listo, ${nombre.split(' ')[0]}! Ahora crea tus cuentas.`, { segundos: 3.5 });
-    ir('#/cuentas');
+    ir('#/inicio'); // ahí empieza la guía de bienvenida
   });
 
   $(raiz, '#importar').onclick = async () => {

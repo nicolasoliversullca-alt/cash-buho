@@ -10,7 +10,7 @@
 // descarga la nueva copia y la app se recarga sola.
 // =========================================================
 
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 const CACHE = `cashbuho-${VERSION}`;
 
 const ARCHIVOS = [
@@ -28,9 +28,11 @@ const ARCHIVOS = [
   'img/logo.png',
   'js/app.js',
   'js/avisos.js',
+  'js/cuotas.js',
   'js/db.js',
   'js/dinero.js',
   'js/excel.js',
+  'js/guia.js',
   'js/instalar.js',
   'js/nav.js',
   'js/pantallas/agenda.js',

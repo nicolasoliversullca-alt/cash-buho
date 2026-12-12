@@ -13,6 +13,7 @@ import { listaDeAvisos, proximoPagoFijo } from '../avisos.js';
 import { omitirMes } from '../programados.js';
 import { hojaTransferencia } from './cuentas.js';
 import { hojaDetalleMovDeuda } from './deudas.js';
+import { estadoCuotas, responderCuota } from '../cuotas.js';
 
 let verTodos = false;
 let panelAbierto = false;
@@ -147,6 +148,16 @@ async function ejecutar(accion) {
     case 'descartarDiezmo': {
       const m = datos.movimientos.find((x) => x.id === accion.id);
       await guardar('movimientos', { ...m, diezmoDescartado: true });
+      break;
+    }
+    case 'cuotaSi':
+    case 'cuotaNo': {
+      const d = datos.deudas.find((x) => x.id === accion.id);
+      const cuota = d && estadoCuotas(d).find((c) => c.fecha === accion.fecha);
+      if (!cuota) break;
+      if (accion.tipo === 'cuotaSi' && !datos.cuentas.length) { aviso('Primero crea una cuenta.', { error: true }); return; }
+      await responderCuota(d, cuota, accion.tipo === 'cuotaSi');
+      aviso(accion.tipo === 'cuotaSi' ? 'Registrado ✓' : 'Anotado: quedó como atrasada');
       break;
     }
     case 'omitirPago':
