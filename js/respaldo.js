@@ -116,7 +116,7 @@ export async function importarRespaldo(archivo) {
   if (!ok) return false;
 
   // El PIN de este celular se mantiene
-  await reemplazarTodo(d, { pin: datos.ajustes.pin, ocultarMontos: datos.ajustes.ocultarMontos });
+  await reemplazarTodo(d, { pin: datos.ajustes.pin, ocultarMontos: datos.ajustes.ocultarMontos, letras: datos.ajustes.letras || {} });
   aviso('Respaldo importado ✓');
   return true;
 }

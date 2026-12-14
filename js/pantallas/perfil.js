@@ -22,7 +22,7 @@ export function pintar(raiz) {
     <div class="glass tarjeta" style="flex-direction:row;align-items:center;gap:16px">
       <div class="avatar grande">${esc(iniciales(p.nombre))}</div>
       <div style="min-width:0">
-        <div style="font-size:20px;font-weight:700;overflow-wrap:anywhere">${esc(p.nombre)}</div>
+        <div style="font-size:calc(20px * var(--e-tit));font-weight:700;overflow-wrap:anywhere">${esc(p.nombre)}</div>
         <div class="sub">${p.ciudad ? esc(p.ciudad) + ' · ' : ''}Bolivianos (Bs)</div>
       </div>
     </div>
@@ -32,7 +32,7 @@ export function pintar(raiz) {
       <label class="lbl">Nombre completo<input class="inp" name="nombre" maxlength="60" value="${esc(p.nombre)}"></label>
       <div class="dos">
         <label class="lbl">Día de cobro<input class="inp" name="diaCobro" inputmode="numeric" maxlength="2" value="${p.diaCobro ?? ''}" placeholder="1 a 31"></label>
-        <label class="lbl">Moneda<input class="inp" value="Bolivianos (Bs)" disabled></label>
+        <label class="lbl">Moneda<input class="inp" value="Bolivianos" disabled></label>
       </div>
       <label class="lbl">Ciudad<input class="inp" name="ciudad" maxlength="40" value="${esc(p.ciudad || '')}" placeholder="Ej.: Santa Cruz"></label>
       <button class="b3d bp" type="submit">${icono('ok', { grosor: 2.4 })}Guardar cambios</button>
@@ -49,7 +49,7 @@ export function pintar(raiz) {
         <label class="lbl">Repite el PIN<input class="inp" name="nuevo2" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password"></label>
       </div>
       <button class="b3d bp" type="submit">${icono('candado')}${conPin ? 'Cambiar PIN' : 'Poner PIN'}</button>
-      ${conPin ? `<button class="b3d bs bsec" type="button" id="quitar-pin" style="font-size:14px">Quitar el PIN</button>` : ''}
+      ${conPin ? `<button class="b3d bs bsec" type="button" id="quitar-pin" style="font-size:calc(14px * var(--e-bot))">Quitar el PIN</button>` : ''}
     </form>
 
     <div class="glass tarjeta" style="gap:12px">

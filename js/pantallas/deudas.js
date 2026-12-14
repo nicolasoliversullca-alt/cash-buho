@@ -125,7 +125,7 @@ function filaDeuda(d) {
   <button class="deuda" data-deuda="${d.id}">
     <div class="fila">
       <div style="min-width:0">
-        <div class="t1">${esc(d.persona)}${d.auto ? ` <span class="etiqueta" style="font-size:10px">auto</span>` : ''}</div>
+        <div class="t1">${esc(d.persona)}${d.auto ? ` <span class="etiqueta" style="font-size:calc(10px * var(--e-txt))">auto</span>` : ''}</div>
         ${d.concepto ? `<div class="t2">${esc(d.concepto)}</div>` : ''}
       </div>
       <div class="m" style="color:${d.lado === 'debo' ? 'var(--rojo)' : 'var(--azul)'}">${montoVisible(bs(e.pendiente))}</div>
@@ -472,7 +472,7 @@ function hojaDetalle(deuda) {
         ${deuda.concepto ? `<div class="sub">${esc(deuda.concepto)}</div>` : ''}
         <div class="fila-ajuste">
           <div class="txt"><div class="sub">${deuda.lado === 'debo' ? 'Te falta pagar' : 'Te falta cobrar'}</div>
-            <div style="font-size:24px;font-weight:700">${bs(e.pendiente)}</div></div>
+            <div style="font-size:calc(24px * var(--e-mon));font-weight:700">${bs(e.pendiente)}</div></div>
           ${etiquetaFecha(deuda, e)}
         </div>
         <div class="bar"><div class="fill ${deuda.lado === 'debo' ? 'verde' : 'morado'}" style="width:${deuda.monto ? Math.round((e.pagado / deuda.monto) * 100) : 0}%"></div></div>
@@ -632,7 +632,7 @@ export function hojaDetalleMovDeuda(m, alCambiar) {
     titulo: titulos[m.sub],
     contenido: `
       <div class="glass tarjeta" style="gap:4px">
-        <div style="font-size:24px;font-weight:700">${bs(m.monto)}</div>
+        <div style="font-size:calc(24px * var(--e-mon));font-weight:700">${bs(m.monto)}</div>
         <div class="sub">${esc(deuda ? deuda.persona : m.persona || '')} · ${esc(cuenta ? cuenta.nombre : 'Cuenta borrada')} · ${fechaCorta(m.fecha)}</div>
       </div>
       <div class="botones">

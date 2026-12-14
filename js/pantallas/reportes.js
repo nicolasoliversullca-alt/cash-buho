@@ -77,7 +77,7 @@ export function pintar(raiz) {
     ${tituloVolver('Reportes', primerRegistro ? `Registro desde ${fechaCorta(primerRegistro)}` : 'Todavía no hay registros', '#/resumen')}
 
     <div class="solo-imprimir" style="margin-bottom:8px">
-      <div style="font-size:20px;font-weight:700">Cash-Búho · ${esRes ? 'Estado de resultados' : 'Flujo de efectivo'}</div>
+      <div style="font-size:calc(20px * var(--e-tit));font-weight:700">Cash-Búho · ${esRes ? 'Estado de resultados' : 'Flujo de efectivo'}</div>
       <div>${esc(datos.ajustes.perfil.nombre)} · ${tituloPeriodo()} · en bolivianos (Bs) · generado el ${fechaCorta(hoy())}</div>
     </div>
 
@@ -91,27 +91,27 @@ export function pintar(raiz) {
     </div>
     <div class="glass selector-mes no-imprimir">
       <button class="b3d bs" id="ant" aria-label="Periodo anterior">${icono('izquierda', { grosor: 2.2 })}</button>
-      <div class="t" style="font-size:15px">${tituloPeriodo()}</div>
+      <div class="t" style="font-size:calc(15px * var(--e-tit))">${tituloPeriodo()}</div>
       <button class="b3d bs" id="sig" aria-label="Periodo siguiente" ${hayFuturo ? 'disabled' : ''}>${icono('derecha', { grosor: 2.2 })}</button>
     </div>
 
     ${esRes ? `
     <div class="tres">
-      <div class="glass stat" style="padding:10px 12px"><div class="n">Ingresos</div><div class="m" style="font-size:15px;color:var(--azul)">${bs(total.ingresos)}</div><div class="p">ord. + extra</div></div>
-      <div class="glass stat" style="padding:10px 12px"><div class="n">Gastos</div><div class="m" style="font-size:15px;color:var(--rojo)">${bs(total.gastos)}</div><div class="p">nec. + gustos + ahorro</div></div>
-      <div class="glass stat" style="padding:10px 12px"><div class="n">Resultado</div><div class="m" style="font-size:15px;color:${total.resultado < 0 ? 'var(--rojo)' : 'var(--verde-osc)'}">${bs(total.resultado)}</div><div class="p">${total.tasa === null ? 'sin ingresos' : `tasa ${total.tasa}%`}</div></div>
+      <div class="glass stat" style="padding:10px 12px"><div class="n">Ingresos</div><div class="m" style="font-size:calc(15px * var(--e-mon));color:var(--azul)">${bs(total.ingresos)}</div><div class="p">ord. + extra</div></div>
+      <div class="glass stat" style="padding:10px 12px"><div class="n">Gastos</div><div class="m" style="font-size:calc(15px * var(--e-mon));color:var(--rojo)">${bs(total.gastos)}</div><div class="p">nec. + gustos + ahorro</div></div>
+      <div class="glass stat" style="padding:10px 12px"><div class="n">Resultado</div><div class="m" style="font-size:calc(15px * var(--e-mon));color:${total.resultado < 0 ? 'var(--rojo)' : 'var(--verde-osc)'}">${bs(total.resultado)}</div><div class="p">${total.tasa === null ? 'sin ingresos' : `tasa ${total.tasa}%`}</div></div>
     </div>` : `
     <div class="tres">
-      <div class="glass stat" style="padding:10px 12px"><div class="n">Entradas</div><div class="m" style="font-size:15px;color:var(--azul)">${bs(total.entradas)}</div><div class="p">ingresos y cobros</div></div>
-      <div class="glass stat" style="padding:10px 12px"><div class="n">Salidas</div><div class="m" style="font-size:15px;color:var(--rojo)">${bs(total.salidas)}</div><div class="p">gastos y préstamos</div></div>
-      <div class="glass stat" style="padding:10px 12px"><div class="n">Flujo neto</div><div class="m" style="font-size:15px;color:${total.entradas - total.salidas < 0 ? 'var(--rojo)' : 'var(--verde-osc)'}">${bs(total.entradas - total.salidas)}</div><div class="p">entradas − salidas</div></div>
+      <div class="glass stat" style="padding:10px 12px"><div class="n">Entradas</div><div class="m" style="font-size:calc(15px * var(--e-mon));color:var(--azul)">${bs(total.entradas)}</div><div class="p">ingresos y cobros</div></div>
+      <div class="glass stat" style="padding:10px 12px"><div class="n">Salidas</div><div class="m" style="font-size:calc(15px * var(--e-mon));color:var(--rojo)">${bs(total.salidas)}</div><div class="p">gastos y préstamos</div></div>
+      <div class="glass stat" style="padding:10px 12px"><div class="n">Flujo neto</div><div class="m" style="font-size:calc(15px * var(--e-mon));color:${total.entradas - total.salidas < 0 ? 'var(--rojo)' : 'var(--verde-osc)'}">${bs(total.entradas - total.salidas)}</div><div class="p">entradas − salidas</div></div>
     </div>`}
 
     ${grafico(cols, porCol, esRes)}
 
     <div class="glass tarjeta" style="padding:14px 14px 10px">
       <div style="display:flex;justify-content:space-between;align-items:baseline">
-        <div style="font-size:15px;font-weight:700">${esRes ? 'Estado de resultados personal' : 'Flujo de efectivo personal'}</div>
+        <div style="font-size:calc(15px * var(--e-tit));font-weight:700">${esRes ? 'Estado de resultados personal' : 'Flujo de efectivo personal'}</div>
         <div class="sub no-imprimir">en Bs · desliza →</div>
       </div>
       <div class="tabla-scroll">
@@ -127,8 +127,8 @@ export function pintar(raiz) {
     </div>
 
     <div class="dos no-imprimir">
-      <button class="b3d bs bsec" id="pdf" style="font-size:14px">${icono('descargar', { grosor: 2.2 })}Descargar PDF</button>
-      <button class="b3d bs bsec" id="excel" style="font-size:14px">${icono('tabla')}Exportar Excel</button>
+      <button class="b3d bs bsec" id="pdf" style="font-size:calc(14px * var(--e-bot))">${icono('descargar', { grosor: 2.2 })}Descargar PDF</button>
+      <button class="b3d bs bsec" id="excel" style="font-size:calc(14px * var(--e-bot))">${icono('tabla')}Exportar Excel</button>
     </div>
   </div>
   ${menuInferior('resumen')}`;
@@ -144,8 +144,8 @@ function grafico(cols, porCol, esRes) {
   return `
   <div class="glass tarjeta">
     <div style="display:flex;justify-content:space-between;align-items:baseline">
-      <div style="font-size:14px;font-weight:700">${esRes ? 'Ingresos y gastos' : 'Entradas y salidas'}</div>
-      <div style="display:flex;gap:10px;font-size:11px;color:var(--texto-2)">
+      <div style="font-size:calc(14px * var(--e-tit));font-weight:700">${esRes ? 'Ingresos y gastos' : 'Entradas y salidas'}</div>
+      <div style="display:flex;gap:10px;font-size:calc(11px * var(--e-txt));color:var(--texto-2)">
         <span><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--azul);margin-right:4px"></span>${esRes ? 'Ingresos' : 'Entradas'}</span>
         <span><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--naranja);margin-right:4px"></span>${esRes ? 'Gastos' : 'Salidas'}</span>
       </div>

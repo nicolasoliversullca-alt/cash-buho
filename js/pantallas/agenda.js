@@ -134,7 +134,7 @@ function detalleDia(eventos) {
         <button class="txt" data-prog="${e.prog.id}" style="text-align:left"><div class="t1">${esc(e.prog.nombre)}</div><div class="t2">Pago fijo · Cada mes, día ${e.prog.dia} · ${esc(nombreCuenta(e.prog.cuentaId))}</div></button>
         <div class="m menos">− ${bs(e.prog.monto)}
           ${e.estado === 'pendiente'
-            ? `<button class="b3d bp" data-pagar="${e.prog.id}" style="min-height:32px;font-size:12px;padding:0 10px;margin-top:4px;border-radius:10px">Pagar</button>`
+            ? `<button class="b3d bp" data-pagar="${e.prog.id}" style="min-height:32px;font-size:calc(12px * var(--e-bot));padding:0 10px;margin-top:4px;border-radius:10px">Pagar</button>`
             : `<span class="estado">${e.estado === 'hecho' ? 'Pagado ✓' : 'No se pagó este mes'}</span>`}
         </div>
       </div>`;
@@ -148,7 +148,7 @@ function detalleDia(eventos) {
   });
   return `
   <div class="glass tarjeta" style="gap:4px;padding:12px 14px">
-    <div style="font-size:14px;font-weight:700;padding-bottom:4px">${fechaLarga(diaSel)}${diaSel === hoy() ? ' · hoy' : ''}</div>
+    <div style="font-size:calc(14px * var(--e-tit));font-weight:700;padding-bottom:4px">${fechaLarga(diaSel)}${diaSel === hoy() ? ' · hoy' : ''}</div>
     ${items.join('')}
     ${movs.length ? `<div class="sub" style="padding:6px 0 2px;font-weight:700">Registrado este día</div>
       <div class="lista" style="margin:0 -14px">${movs.map(filaMovimiento).join('')}</div>` : ''}

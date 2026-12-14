@@ -95,14 +95,14 @@ function dibujar(raiz, original) {
     ${st.programadoId && !original ? `
     <div class="glass tarjeta" style="flex-direction:row;align-items:center;gap:12px">
       <div class="ico naranja" style="width:38px;height:38px">${icono('agenda', { color: '#fff' })}</div>
-      <div style="flex-grow:1;min-width:0;font-size:13px;line-height:1.4">Pago fijo de la Agenda: <b>${esc(st.nota)}</b>.
+      <div style="flex-grow:1;min-width:0;font-size:calc(13px * var(--e-txt));line-height:1.4">Pago fijo de la Agenda: <b>${esc(st.nota)}</b>.
         Revisa el monto y la cuenta, y guarda.</div>
     </div>` : ''}
 
     ${ingreso && esDiezmo && !original ? `
     <div class="glass tarjeta" style="flex-direction:row;align-items:center;gap:12px">
       <div class="ico verde" style="width:38px;height:38px">${icono('corazon', { color: '#fff' })}</div>
-      <div style="flex-grow:1;min-width:0;font-size:13px;line-height:1.4">
+      <div style="flex-grow:1;min-width:0;font-size:calc(13px * var(--e-txt));line-height:1.4">
         <b>Diezmo y ofrendas</b> del ingreso <b>${esc(ingreso.nombre)}</b> (${bs(ingreso.monto)}).
         Como referencia, el 10% es <b>${bs(diezPorCiento)}</b>.
       </div>
@@ -126,7 +126,7 @@ function dibujar(raiz, original) {
       </div>
       ${datos.tipos.filter((t) => !t.oculto).length <= 1 ? `<div class="ayuda">Crea tus tipos de gasto con "+ Agregar tipo".
         Ej.: <b>Comida</b>, <b>Transporte</b>, <b>Servicios</b> (necesidades) o <b>Salidas</b> (gusto).</div>` : ''}
-      <div style="display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--texto-2)">
+      <div style="display:flex;flex-wrap:wrap;gap:6px 14px;font-size:calc(12px * var(--e-txt));color:var(--texto-2)">
         <span><span class="punto necesidad" style="margin-right:5px"></span>Necesidad (${datos.ajustes.reparto.necesidades}%)</span>
         <span><span class="punto gusto" style="margin-right:5px"></span>Gusto (${datos.ajustes.reparto.gustos}%)</span>
         <span><span class="punto ahorro" style="margin-right:5px"></span>Ahorro (sale de lo ahorrado)</span>
@@ -169,7 +169,7 @@ function dibujar(raiz, original) {
 
     <div style="display:grid;grid-template-columns:${original ? '56px minmax(0,1fr)' : '1fr'};gap:10px;margin-top:6px">
       ${original ? `<button class="b3d bpeligro" id="eliminar" aria-label="Borrar gasto" style="padding:0">${icono('basura', { tam: 20 })}</button>` : ''}
-      <button class="b3d bp" id="guardar" style="font-size:16px">${icono('ok', { grosor: 2.4, tam: 20 })}Guardar gasto</button>
+      <button class="b3d bp" id="guardar" style="font-size:calc(16px * var(--e-bot))">${icono('ok', { grosor: 2.4, tam: 20 })}Guardar gasto</button>
     </div>
   </div>
   ${menuInferior('inicio')}`;

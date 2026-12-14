@@ -96,7 +96,7 @@ export function pintar(raiz) {
         <div class="vacio">Todavía no hay movimientos.<br>Registra tu primer ingreso o gasto con los botones de arriba.</div>`}
     </div>
     ${movs.length > CUANTOS ? `
-      <button class="b3d bs bsec" id="ver-todos" style="min-height:44px;font-size:14px">
+      <button class="b3d bs bsec" id="ver-todos" style="min-height:44px;font-size:calc(14px * var(--e-bot))">
         ${verTodos ? 'Ver menos' : `Ver todos (${movs.length})`}
       </button>` : ''}
   </div>

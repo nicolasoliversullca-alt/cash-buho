@@ -21,7 +21,7 @@ export function pintar(raiz) {
 
     <form class="glass tarjeta" id="form" novalidate style="gap:12px;padding:18px 18px 20px">
       <div>
-        <div style="font-size:22px;font-weight:700">Configura tu app</div>
+        <div style="font-size:calc(22px * var(--e-tit));font-weight:700">Configura tu app</div>
         <div class="ayuda" style="margin-top:4px">Esto se hace una sola vez. Tus datos se guardan solo en este celular:
           no necesitas correo ni contraseña.</div>
       </div>
@@ -35,7 +35,7 @@ export function pintar(raiz) {
           <input class="inp" name="diaCobro" inputmode="numeric" placeholder="1 a 31" maxlength="2">
         </label>
         <label class="lbl">Moneda
-          <input class="inp" value="Bolivianos (Bs)" disabled>
+          <input class="inp" value="Bolivianos" disabled>
         </label>
       </div>
       <div class="ayuda" style="margin-top:-6px">El día del mes en que normalmente recibes tu sueldo o ingreso.</div>
@@ -66,12 +66,12 @@ export function pintar(raiz) {
       </div>
 
       <button class="b3d bp" type="submit" style="margin-top:6px">${icono('ok', { grosor: 2.4 })}Empezar</button>
-      <button class="b3d bs bsec" type="button" id="importar" style="font-size:14px">
+      <button class="b3d bs bsec" type="button" id="importar" style="font-size:calc(14px * var(--e-bot))">
         ${icono('subir', { grosor: 2.2 })}¿Cambiaste de celular? Importar respaldo
       </button>
     </form>
 
-    <div style="display:flex;gap:8px;align-items:flex-start;font-size:12px;padding:0 4px">
+    <div style="display:flex;gap:8px;align-items:flex-start;font-size:calc(12px * var(--e-txt));padding:0 4px">
       ${icono('seguridad', { tam: 16 })}
       <span>Tus datos solo los ves tú. No se envían a internet: se quedan en este celular.</span>
     </div>

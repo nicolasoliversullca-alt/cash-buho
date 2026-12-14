@@ -90,6 +90,13 @@ Cómo se aplica:
   diezmo, pagos fijos cercanos, deudas por vencer, respaldo, gustos).
 - Sin "Leer recibo con foto" y sin Manuales por ahora.
 - No cambiar el estilo de la app (no se hace la personalización de estilos de Ajustes).
+- Tamaño de letra (pedido del usuario): en Ajustes → "Tamaño de letra" se cambia por grupos
+  (Títulos 90–125%, Montos 90–120%, Textos 90–130%, Botones y menú 90–110%, de 5 en 5) o todas a
+  la vez. Los límites se probaron en un celular de 360 px para que nada se salga del diseño.
+  Cada font-size del CSS usa calc(Npx * var(--e-tit|mon|txt|bot)); al agregar texto nuevo, usar
+  una de esas variables. Las casillas de escribir quedan entre 16 y 18 px (las fechas en 16 px).
+  Los montos grandes van en una línea y se achican solos si no caben (encogerMontos en ui.js).
+  El tamaño es de cada celular: importar un respaldo no lo cambia.
 
 ## Decisiones provisionales (Delfín no las respondió; se pueden cambiar)
 - Agenda suma lo registrado + lo programado que falta del mes; Resumen suma SOLO lo registrado.
@@ -114,7 +121,7 @@ Cómo se aplica:
   deudas, programados), js/dinero.js (cálculos, formato "Bs 2.310,00", resumenPeriodo para Resumen y
   Reportes), js/programados.js (ingresos que se suman solos), js/avisos.js (lista de la campanita),
   js/excel.js (arma el .xlsx sin librerías), js/cuotas.js (plan de pagos de deudas y la pregunta
-  "¿se pagó?"), js/guia.js (guía de bienvenida), js/respaldo.js (versión 2: incluye deudas y programados;
+  "¿se pagó?"), js/guia.js (guía de bienvenida), js/letras.js (tamaño de letra y sus límites), js/respaldo.js (versión 2: incluye deudas y programados;
   acepta respaldos versión 1), js/seguridad.js (PIN), js/ui.js (íconos, ventanas, avisos), js/nav.js,
   js/instalar.js, js/app.js (arranque y rutas).
 - js/pantallas/: un archivo por pantalla.
@@ -137,6 +144,7 @@ Cómo se aplica:
 - v1.1.0: Deudas, Agenda (calendario y programados), campanita, Resumen y Reportes (PDF y Excel).
 - v1.2.0: "Mis deudas"/"Mis deudores", cuotas con pago automático (con pregunta), arreglo del
   interruptor y elección de cuenta en deudas, "Sumarlo solo cada mes" en ingresos, guía de bienvenida.
+- v1.3.0: Tamaño de letra en Ajustes (por grupos, con límites) y montos largos en una sola línea.
   Probado en navegador automático (incluye actualizar desde datos de la v1.0.0). Falta que el
   usuario y Delfín lo prueben en sus celulares.
 - Más adelante (solo si lo piden): sugerencias propias del usuario para Delfín, foto de recibo,

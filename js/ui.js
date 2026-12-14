@@ -146,6 +146,21 @@ export function abrirHoja({ titulo, contenido, alAbrir, alCerrar }) {
   return hoja;
 }
 
+// Los montos grandes (Disponible, tarjetas de cuentas, cuadritos de totales) van en UNA línea.
+// Si un número no cabe (por ser muy largo o por letras grandes), se achica solo un poco.
+export function encogerMontos(raiz = document) {
+  for (const el of raiz.querySelectorAll('.oscuro .grande, .mini-cuenta .m, .stat .m')) {
+    el.style.fontSize = '';
+    if (!el.clientWidth) continue;
+    let tam = parseFloat(getComputedStyle(el).fontSize);
+    const minimo = tam * 0.55;
+    while (el.scrollWidth > el.clientWidth + 1 && tam > minimo) {
+      tam -= 1;
+      el.style.fontSize = `${tam}px`;
+    }
+  }
+}
+
 export function cerrarHojas() {
   document.querySelectorAll('#capas .velo').forEach((v) => v.remove());
 }

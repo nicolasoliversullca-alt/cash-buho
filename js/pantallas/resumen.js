@@ -30,8 +30,8 @@ export function pintar(raiz) {
     ${cabecera()}
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
       <div>
-        <div class="sub" style="font-size:13px">Resumen</div>
-        <div style="font-size:22px;font-weight:700">${nombreMes(`${mes}-01`)}</div>
+        <div class="sub" style="font-size:calc(13px * var(--e-txt))">Resumen</div>
+        <div style="font-size:calc(22px * var(--e-tit));font-weight:700">${nombreMes(`${mes}-01`)}</div>
       </div>
       <a href="#/reportes" class="glass boton-reportes">${icono('grafico', { grosor: 2.2 })}Reportes</a>
     </div>
@@ -43,15 +43,15 @@ export function pintar(raiz) {
     </div>
 
     <div class="tres">
-      <div class="glass stat"><div class="n">Ingresos</div><div class="m" style="color:var(--verde-osc);font-size:15px">${montoVisible(bs(r.ingresos))}</div></div>
-      <div class="glass stat"><div class="n">Gastos</div><div class="m" style="color:var(--rojo);font-size:15px">${montoVisible(bs(r.gastos))}</div></div>
-      <div class="glass stat"><div class="n">Ahorro</div><div class="m" style="color:var(--marron);font-size:15px">${montoVisible(bs(r.ahorroNeto))}</div></div>
+      <div class="glass stat"><div class="n">Ingresos</div><div class="m" style="color:var(--verde-osc);font-size:calc(15px * var(--e-mon))">${montoVisible(bs(r.ingresos))}</div></div>
+      <div class="glass stat"><div class="n">Gastos</div><div class="m" style="color:var(--rojo);font-size:calc(15px * var(--e-mon))">${montoVisible(bs(r.gastos))}</div></div>
+      <div class="glass stat"><div class="n">Ahorro</div><div class="m" style="color:var(--marron);font-size:calc(15px * var(--e-mon))">${montoVisible(bs(r.ahorroNeto))}</div></div>
     </div>
 
     ${torta(r)}
 
     <div class="glass tarjeta" style="gap:12px;padding:14px 16px">
-      <div style="display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700">
+      <div style="display:flex;align-items:center;gap:8px;font-size:calc(15px * var(--e-tit));font-weight:700">
         <div class="ico verde" style="width:28px;height:28px">${icono('grafico', { color: '#fff', grosor: 2.2 })}</div>
         Tu reparto ${rep.necesidades} / ${rep.gustos} / ${rep.ahorro}
       </div>
@@ -60,7 +60,7 @@ export function pintar(raiz) {
       ${r.diezmo ? `<div class="sub" style="margin-top:-8px">Incluye diezmo y ofrendas: ${montoVisible(bs(r.diezmo))}</div>` : ''}
       ${barra(`Gustos ${rep.gustos}%`, r.gustos, r.asignadoGus, 'naranja')}
       <div style="display:flex;flex-direction:column;gap:5px">
-        <div style="display:flex;justify-content:space-between;font-size:13px"><span>Ahorro ${rep.ahorro}%</span><span>${montoVisible(bs(r.ahorroNeto))} apartado</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:calc(13px * var(--e-txt))"><span>Ahorro ${rep.ahorro}%</span><span>${montoVisible(bs(r.ahorroNeto))} apartado</span></div>
         <div class="bar"><div class="fill marron" style="width:${r.ahorroPartes ? Math.max(0, Math.min(100, Math.round((r.ahorroNeto / r.ahorroPartes) * 100))) : 0}%"></div></div>
         ${r.conAhorro ? `<div class="sub">Usaste ${montoVisible(bs(r.conAhorro))} de tu ahorro este mes.</div>` : ''}
       </div>
@@ -81,7 +81,7 @@ function barra(titulo, gastado, asignado, color) {
   const alerta = pct >= 80;
   return `
   <div style="display:flex;flex-direction:column;gap:5px">
-    <div style="display:flex;justify-content:space-between;font-size:13px;gap:8px">
+    <div style="display:flex;justify-content:space-between;font-size:calc(13px * var(--e-txt));gap:8px">
       <span>${titulo}</span>
       <span style="${pasado ? 'color:var(--rojo);font-weight:700' : alerta ? 'color:var(--marron);font-weight:700' : ''}">${montoVisible(`${bs(gastado)} de ${num(asignado)}`)}</span>
     </div>
@@ -126,9 +126,9 @@ function pagosFijos() {
   return `
   <div style="display:flex;justify-content:space-between;align-items:center">
     <div class="h">Pagos fijos del mes</div>
-    <a href="#/agenda" style="font-size:13px;font-weight:700;color:var(--verde-osc)">Ver agenda ›</a>
+    <a href="#/agenda" style="font-size:calc(13px * var(--e-bot));font-weight:700;color:var(--verde-osc)">Ver agenda ›</a>
   </div>
-  <div class="glass lista" style="font-size:13px">
+  <div class="glass lista" style="font-size:calc(13px * var(--e-txt))">
     ${pagos.map((p) => {
       const estado = estadoEn(p, mes);
       const fecha = fechaEnMes(mes, p.dia);
@@ -140,7 +140,7 @@ function pagosFijos() {
         const cuando = cuandoVence(fecha);
         const lejos = fecha > hoy() && !/^(Hoy|Mañana|En [1-7] días)$/.test(cuando);
         if (lejos) color = 'gris';
-        derecha = `<button class="b3d bs" data-pagar="${p.id}" style="min-height:32px;padding:0 10px;border-radius:10px;font-size:12px;font-weight:700;${fecha < hoy() ? 'color:var(--rojo)' : lejos ? '' : 'color:var(--marron)'}">${lejos ? 'Pendiente' : cuando} · Pagar</button>`;
+        derecha = `<button class="b3d bs" data-pagar="${p.id}" style="min-height:32px;padding:0 10px;border-radius:10px;font-size:calc(12px * var(--e-bot));font-weight:700;${fecha < hoy() ? 'color:var(--rojo)' : lejos ? '' : 'color:var(--marron)'}">${lejos ? 'Pendiente' : cuando} · Pagar</button>`;
       }
       return `
       <div class="mov" style="padding:9px 12px">

@@ -12,7 +12,7 @@
 import { cargar, datos } from './db.js';
 import { nav, rutaActual, ir } from './nav.js';
 import { sesion, tienePin, vigilarSalidas, bloquear } from './seguridad.js';
-import { abrirHoja, cerrarHojas, icono, aviso, $ } from './ui.js';
+import { abrirHoja, cerrarHojas, icono, aviso, encogerMontos, $ } from './ui.js';
 import { exportarRespaldo } from './respaldo.js';
 
 import * as configura from './pantallas/configura.js';
@@ -30,6 +30,7 @@ import * as reportes from './pantallas/reportes.js';
 import { sumarIngresosAutomaticos } from './programados.js';
 import { preguntarCuotas } from './pantallas/deudas.js';
 import { iniciarGuia, guiaPendiente, guiaActiva } from './guia.js';
+import { aplicarLetras } from './letras.js';
 
 const PANTALLAS = {
   inicio, cuentas, ingreso, gasto, ajustes, perfil, deudas, agenda, resumen, reportes,
@@ -62,7 +63,9 @@ function dibujar() {
   const cambio = pantallaAnterior !== pantalla;
   pantallaAnterior = pantalla;
 
+  aplicarLetras(); // por si cambió (importar respaldo, borrar datos)
   modulo.pintar(raiz, params, pantalla);
+  encogerMontos(raiz);
   if (cambio) window.scrollTo(0, 0);
 
   // En Inicio: la primera vez, la guía; si no, preguntar por las cuotas que llegaron
@@ -73,6 +76,7 @@ function dibujar() {
 }
 
 nav.refrescar = dibujar;
+window.addEventListener('resize', () => encogerMontos(raiz));
 
 // Botón de menú (las tres rayas) de la cabecera
 document.addEventListener('click', (e) => {
@@ -139,6 +143,7 @@ function activarServiceWorker() {
 async function arrancar() {
   try {
     await cargar();
+    aplicarLetras(); // el tamaño de letra elegido en Ajustes
   } catch (e) {
     console.error(e);
     raiz.innerHTML = `<div class="pantalla"><div class="glass tarjeta">

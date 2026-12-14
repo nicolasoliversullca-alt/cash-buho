@@ -10,6 +10,7 @@ import { cabecera, menuInferior, icono, esc, confirmar, aviso, marcarError, $ } 
 import { nav } from '../nav.js';
 import { exportarRespaldo, elegirArchivoParaImportar, textoUltimoRespaldo } from '../respaldo.js';
 import { iniciarGuia } from '../guia.js';
+import { GRUPOS, valor, cambiarLetra, restablecerLetras, sonLasNormales } from '../letras.js';
 import { sePuedeInstalar, instalar, yaEstaInstalada, esIPhone, alCambiarInstalable } from '../instalar.js';
 import { hojaTipo } from './gasto.js';
 import { hojaCasilla } from './ingreso.js';
@@ -24,7 +25,7 @@ export function pintar(raiz) {
     ${cabecera()}
     <div>
       <div class="sub" style="font-weight:600;color:var(--tinta)">Ajustes</div>
-      <div style="font-size:26px;font-weight:700">Tu app</div>
+      <div style="font-size:calc(26px * var(--e-tit));font-weight:700">Tu app</div>
     </div>
 
     <div class="glass tarjeta">
@@ -43,8 +44,8 @@ export function pintar(raiz) {
         (en Drive, en tu correo o enviándotelo por WhatsApp) para no perderlos.</div>
       <div class="sub" style="font-weight:600">${textoUltimoRespaldo()}</div>
       <div class="dos">
-        <button class="b3d bp" id="exportar" style="font-size:14px">${icono('descargar', { grosor: 2.2 })}Exportar respaldo</button>
-        <button class="b3d bs bsec" id="importar" style="font-size:14px">${icono('subir', { grosor: 2.2 })}Importar respaldo</button>
+        <button class="b3d bp" id="exportar" style="font-size:calc(14px * var(--e-bot))">${icono('descargar', { grosor: 2.2 })}Exportar respaldo</button>
+        <button class="b3d bs bsec" id="importar" style="font-size:calc(14px * var(--e-bot))">${icono('subir', { grosor: 2.2 })}Importar respaldo</button>
       </div>
     </div>
 
@@ -57,7 +58,7 @@ export function pintar(raiz) {
         <label class="lbl"><span><span class="punto gusto"></span> Gustos %</span><input class="inp" name="gustos" inputmode="numeric" value="${r.gustos}" maxlength="3"></label>
       </div>
       <div class="sub" id="suma"></div>
-      <button class="b3d bp" type="submit" style="min-height:46px;font-size:14px">${icono('ok', { grosor: 2.4 })}Guardar reparto</button>
+      <button class="b3d bp" type="submit" style="min-height:46px;font-size:calc(14px * var(--e-bot))">${icono('ok', { grosor: 2.4 })}Guardar reparto</button>
     </form>
 
     <div class="glass tarjeta">
@@ -78,7 +79,7 @@ export function pintar(raiz) {
         Se suma a tu "Ahorro apartado". Lo que ahorres desde ahora se suma solo.</div>
       <div style="display:flex;gap:10px">
         <input class="inp" name="ahorro" inputmode="decimal" value="${montoParaCasilla(datos.ajustes.ahorroInicial)}" placeholder="0" style="flex-grow:1">
-        <button class="b3d bp" type="submit" style="min-height:46px;font-size:14px">Guardar</button>
+        <button class="b3d bp" type="submit" style="min-height:46px;font-size:calc(14px * var(--e-bot))">Guardar</button>
       </div>
     </form>
 
@@ -112,8 +113,10 @@ export function pintar(raiz) {
         <div class="n">Guía de la app</div>
       </div>
       <div class="texto">Un recorrido corto que explica para qué sirve cada parte de Cash-Búho.</div>
-      <button class="b3d bs bsec" id="ver-guia" style="min-height:46px;font-size:14px">Ver la guía otra vez</button>
+      <button class="b3d bs bsec" id="ver-guia" style="min-height:46px;font-size:calc(14px * var(--e-bot))">Ver la guía otra vez</button>
     </div>
+
+    <div class="glass tarjeta" id="tarjeta-letras"></div>
 
     <div class="glass tarjeta" id="tarjeta-instalar"></div>
 
@@ -127,6 +130,52 @@ export function pintar(raiz) {
 export function salir() {
   if (dejarDeEscuchar) dejarDeEscuchar();
   dejarDeEscuchar = null;
+}
+
+// ---------- Tamaño de letra ----------
+// Tamaño de la muestra de cada grupo (el mismo que usa la app)
+const MUESTRA = { tit: 'calc(20px * var(--e-tit));font-weight:700', mon: 'calc(15px * var(--e-mon));font-weight:700', txt: 'calc(13px * var(--e-txt))', bot: 'calc(15px * var(--e-bot));font-weight:600' };
+
+function controlLetra(clave, texto, minimo, maximo, pct) {
+  return `
+  <div class="control-letra">
+    <button type="button" class="b3d bs" data-letra="${clave}" data-dir="-1" ${minimo ? 'disabled' : ''} aria-label="Achicar ${texto}">A−</button>
+    <span class="pct">${pct}</span>
+    <button type="button" class="b3d bs" data-letra="${clave}" data-dir="1" ${maximo ? 'disabled' : ''} aria-label="Agrandar ${texto}">A+</button>
+  </div>`;
+}
+
+function pintarLetras(raiz) {
+  const t = $(raiz, '#tarjeta-letras');
+  const todasMin = GRUPOS.every((g) => valor(g.clave) === g.min);
+  const todasMax = GRUPOS.every((g) => valor(g.clave) === g.max);
+  t.innerHTML = `
+    <div class="cabeza-grupo">
+      <div class="ico azul" style="color:#fff;font-weight:800;font-size:15px">Aa</div>
+      <div class="n">Tamaño de letra</div>
+    </div>
+    <div class="texto">Agranda o achica las letras de la app. Elige cuáles cambiar.</div>
+    <div>
+      <div class="fila-letra">
+        <div class="txt"><div class="h-peq">Todas las letras</div><div class="sub">Cambia los 4 grupos a la vez</div></div>
+        ${controlLetra('todas', 'todas las letras', todasMin, todasMax, '')}
+      </div>
+      ${GRUPOS.map((g) => `
+      <div class="fila-letra">
+        <div class="txt"><div class="sub">${g.nombre}</div><div class="muestra" style="font-size:${MUESTRA[g.clave]}">${g.ejemplo}</div></div>
+        ${controlLetra(g.clave, g.nombre.toLowerCase(), valor(g.clave) === g.min, valor(g.clave) === g.max, valor(g.clave) + '%')}
+      </div>`).join('')}
+    </div>
+    <button type="button" class="b3d bs bsec" id="letras-normal" style="min-height:44px;font-size:calc(14px * var(--e-bot))" ${sonLasNormales() ? 'disabled' : ''}>Volver al tamaño normal</button>
+    <div class="ayuda">Hay un límite para que las letras no se salgan del diseño. 100% es el tamaño original.</div>`;
+  t.querySelectorAll('[data-letra]').forEach((b) => {
+    b.onclick = async () => {
+      if (await cambiarLetra(b.dataset.letra, Number(b.dataset.dir))) pintarLetras(raiz);
+      const mismo = t.querySelector(`[data-letra="${b.dataset.letra}"][data-dir="${b.dataset.dir}"]`);
+      if (mismo && !mismo.disabled) mismo.focus();
+    };
+  });
+  $(t, '#letras-normal').onclick = async () => { await restablecerLetras(); pintarLetras(raiz); aviso('Letras en tamaño normal ✓'); };
 }
 
 function pintarInstalar(raiz) {
@@ -156,6 +205,7 @@ function pintarInstalar(raiz) {
 
 function conectar(raiz) {
   $(raiz, '#ver-guia').onclick = () => iniciarGuia();
+  pintarLetras(raiz);
   pintarInstalar(raiz);
   salir();
   dejarDeEscuchar = alCambiarInstalable(() => pintarInstalar(raiz));
