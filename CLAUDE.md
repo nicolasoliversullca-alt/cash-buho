@@ -5,6 +5,8 @@ diseño y las instrucciones vienen de él y se hace "tal cual él pidió". Lo qu
 de más (avisos, ahorro inicial, etc.) se mantiene, acomodado a lo que él pidió. Este archivo guarda las reglas
 de trabajo y las decisiones ya tomadas. Léelo al empezar cada sesión.
 
+Lista de pendientes, notas de reuniones con Delfín y sugerencias: ver **PENDIENTES.md**.
+
 ## Cómo trabajar con el usuario
 - Hablar SIEMPRE en español, con palabras simples. El usuario es principiante.
 - Explicar cada paso ANTES de hacerlo.
